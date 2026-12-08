@@ -123,16 +123,23 @@ body {
 
 /* Signature THI Cobalt 32px technical blueprint hero surface */
 .blueprint-hero-vignette {
-  background-image: radial-gradient(
-      120% 90% at 50% 0%,
-      transparent 38%,
-      #104bff 86%
-    ),
-    linear-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px;
-  background-position: 50% 0, 50% 0, 50% 0;
-  background-color: #104bff;
+  background-color: #0d3de0;
+  background-image:
+    radial-gradient(68% 58% at 50% -6%, rgba(147, 197, 253, 0.34) 0%, rgba(59, 130, 246, 0.08) 48%, transparent 78%),
+    radial-gradient(46% 42% at 12% 88%, rgba(106, 76, 245, 0.32) 0%, transparent 72%),
+    radial-gradient(44% 40% at 88% 82%, rgba(14, 165, 233, 0.24) 0%, transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, #0b33bf 0%, #104bff 42%, #1449ef 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 100%;
+  background-position: center top;
+}
+
+.blueprint-major-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 128px 128px;
 }
 
 /* Clean React Flow white canvas styling */
