@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { createClient, getVerifiedUser } from "@/lib/supabase/server";
 import {
-  BLUEPRINT_INCLUDE,
-  serializeBlueprint,
-} from "@/lib/skill-serializer";
+  getFullBlueprint,
+  updateUserBlueprintPreferences,
+} from "@/lib/blueprint-repo";
+import {
+  applyRateLimitHeaders,
+  enforceRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 
 const PatchSkillSchema = z.object({
   selectedPurpose: z
@@ -15,24 +20,38 @@ const PatchSkillSchema = z.object({
 });
 
 export async function GET(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const supabase = await createClient();
+    const user = await getVerifiedUser(supabase);
+
+    const rl = await enforceRateLimit({
+      req,
+      policy: "read-api",
+      userId: user?.id,
+      supabase,
+    });
+    if (!rl.allowed) return rateLimitExceededResponse(rl);
+
     const { id } = await context.params;
-    const record = await prisma.skillBlueprint.findFirst({
-      where: { OR: [{ id }, { slug: id }] },
-      include: BLUEPRINT_INCLUDE,
+    const blueprint = await getFullBlueprint(supabase, {
+      idOrSlug: id,
+      userId: user?.id,
     });
 
-    if (!record) {
-      return NextResponse.json(
-        { error: "Skill blueprint not found" },
-        { status: 404 }
+    if (!blueprint) {
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          { error: "Skill blueprint not found" },
+          { status: 404 }
+        ),
+        rl
       );
     }
 
-    return NextResponse.json({ blueprint: serializeBlueprint(record) });
+    return applyRateLimitHeaders(NextResponse.json({ blueprint }), rl);
   } catch (err) {
     console.error("[GET /api/skills/[id]]", err);
     return NextResponse.json(
@@ -47,50 +66,82 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const supabase = await createClient();
+    const user = await getVerifiedUser(supabase);
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          error: "Sign in to save your workspace preferences and progress.",
+          code: "AUTH_REQUIRED",
+        },
+        { status: 401 }
+      );
+    }
+
+    const rl = await enforceRateLimit({
+      req,
+      policy: "mutations",
+      userId: user.id,
+      supabase,
+    });
+    if (!rl.allowed) return rateLimitExceededResponse(rl);
+
     const { id } = await context.params;
     const body = await req.json();
     const parsed = PatchSkillSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid update payload" },
-        { status: 400 }
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          { error: "Invalid update payload" },
+          { status: 400 }
+        ),
+        rl
       );
     }
 
-    const existing = await prisma.skillBlueprint.findFirst({
-      where: { OR: [{ id }, { slug: id }] },
-      select: { id: true },
+    const existing = await getFullBlueprint(supabase, {
+      idOrSlug: id,
+      userId: user.id,
     });
 
     if (!existing) {
-      return NextResponse.json(
-        { error: "Skill blueprint not found" },
-        { status: 404 }
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          { error: "Skill blueprint not found" },
+          { status: 404 }
+        ),
+        rl
       );
     }
 
     if (parsed.data.resetProgress) {
-      await prisma.syllabusModule.updateMany({
-        where: { phase: { blueprintId: existing.id } },
-        data: { completed: false },
+      await supabase
+        .from("user_module_progress")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("blueprint_id", existing.id);
+    }
+
+    if (
+      parsed.data.selectedPurpose !== undefined ||
+      parsed.data.dailyHours !== undefined
+    ) {
+      await updateUserBlueprintPreferences(supabase, user.id, existing.id, {
+        selectedPurpose: parsed.data.selectedPurpose,
+        dailyHours: parsed.data.dailyHours,
       });
     }
 
-    const dataToUpdate: Record<string, unknown> = {};
-    if (parsed.data.selectedPurpose !== undefined) {
-      dataToUpdate.selectedPurpose = parsed.data.selectedPurpose;
-    }
-    if (parsed.data.dailyHours !== undefined) {
-      dataToUpdate.dailyHours = parsed.data.dailyHours;
-    }
-
-    const updated = await prisma.skillBlueprint.update({
-      where: { id: existing.id },
-      data: dataToUpdate,
-      include: BLUEPRINT_INCLUDE,
+    const updated = await getFullBlueprint(supabase, {
+      idOrSlug: existing.id,
+      userId: user.id,
     });
 
-    return NextResponse.json({ blueprint: serializeBlueprint(updated) });
+    return applyRateLimitHeaders(
+      NextResponse.json({ blueprint: updated }),
+      rl
+    );
   } catch (err) {
     console.error("[PATCH /api/skills/[id]]", err);
     return NextResponse.json(
@@ -101,32 +152,69 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await context.params;
-    const existing = await prisma.skillBlueprint.findFirst({
-      where: { OR: [{ id }, { slug: id }] },
-      select: { id: true, isCustom: true },
+    const supabase = await createClient();
+    const user = await getVerifiedUser(supabase);
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          error: "Sign in to manage custom skill blueprints.",
+          code: "AUTH_REQUIRED",
+        },
+        { status: 401 }
+      );
+    }
+
+    const rl = await enforceRateLimit({
+      req,
+      policy: "mutations",
+      userId: user.id,
+      supabase,
     });
+    if (!rl.allowed) return rateLimitExceededResponse(rl);
+
+    const { id } = await context.params;
+    const { data: existing } = await supabase
+      .from("skill_blueprints")
+      .select("id, is_custom, user_id")
+      .or(`id.eq.${id},slug.eq.${id}`)
+      .maybeSingle();
 
     if (!existing) {
-      return NextResponse.json(
-        { error: "Skill blueprint not found" },
-        { status: 404 }
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          { error: "Skill blueprint not found" },
+          { status: 404 }
+        ),
+        rl
       );
     }
 
-    if (!existing.isCustom) {
-      return NextResponse.json(
-        { error: "Curated flagship skills cannot be deleted" },
-        { status: 400 }
+    if (!existing.is_custom || existing.user_id !== user.id) {
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          { error: "Only your own custom blueprints can be deleted" },
+          { status: 403 }
+        ),
+        rl
       );
     }
 
-    await prisma.skillBlueprint.delete({ where: { id: existing.id } });
-    return NextResponse.json({ ok: true });
+    const { error } = await supabase
+      .from("skill_blueprints")
+      .delete()
+      .eq("id", existing.id)
+      .eq("user_id", user.id);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return applyRateLimitHeaders(NextResponse.json({ ok: true }), rl);
   } catch (err) {
     console.error("[DELETE /api/skills/[id]]", err);
     return NextResponse.json(

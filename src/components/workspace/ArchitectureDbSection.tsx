@@ -57,10 +57,10 @@ export function ArchitectureDbSection({
               (with automatic routing from Gemini 3.5 Flash / GPT-4o-mini to a
               zero-key local Domain Synthesis Engine) paired with a{" "}
               <strong className="font-semibold text-[#18181b]">
-                6-table relational Prisma database
+                Supabase Cloud PostgreSQL + Row-Level Security (RLS)
               </strong>{" "}
-              (SQLite for instant local dev, one-step swappable to Supabase
-              PostgreSQL).
+              (per-user isolated workspaces via Supabase Auth + atomic
+              distributed API rate limiting).
             </p>
           </div>
 

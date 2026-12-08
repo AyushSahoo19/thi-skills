@@ -52,6 +52,8 @@ export interface LandingSkillCardData extends SkillSummaryDTO {
   >;
 }
 
+import type { AuthenticatedUserSummary } from "@/lib/supabase/server";
+
 export interface LandingPageProps {
   skills: LandingSkillCardData[];
   dbStats: {
@@ -62,6 +64,7 @@ export interface LandingPageProps {
     resources: number;
   };
   aiModeLabel: string;
+  currentUser?: AuthenticatedUserSummary | null;
 }
 
 const QUICK_GENERATE_ROLES = [
@@ -113,6 +116,7 @@ export function SkillAtlasLandingPage({
   skills,
   dbStats,
   aiModeLabel,
+  currentUser = null,
 }: LandingPageProps) {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -184,6 +188,10 @@ export function SkillAtlasLandingPage({
           purpose,
         }),
       });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
       if (!res.ok) throw new Error("Generation failed");
       const data = await res.json();
       const slug = data.blueprint?.slug || data.blueprint?.id;
@@ -292,6 +300,19 @@ export function SkillAtlasLandingPage({
             >
               Flow Explainer
             </Link>
+            {!currentUser && (
+              <Link
+                href="/login"
+                className={cn(
+                  "hidden text-[13px] font-medium transition-colors sm:inline-block",
+                  scrolled
+                    ? "text-[#5f5f68] hover:text-[#18181b]"
+                    : "text-white/85 hover:text-white"
+                )}
+              >
+                Sign In
+              </Link>
+            )}
             <Link
               href="/studio"
               className={cn(
@@ -301,7 +322,7 @@ export function SkillAtlasLandingPage({
                   : "bg-white text-[#104bff] hover:bg-[#e9efff]"
               )}
             >
-              Open Studio
+              {currentUser ? `${currentUser.displayName}'s Studio` : "Open Studio"}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
             </Link>
           </div>

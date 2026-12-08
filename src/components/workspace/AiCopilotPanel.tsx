@@ -136,7 +136,13 @@ export function AiCopilotPanel({
           message: text,
         }),
       });
-      if (!res.ok) throw new Error("Chat error");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(
+          errData.error ||
+            "Unable to reach the advisor endpoint right now. Please try again."
+        );
+      }
       const data = await res.json();
 
       setMessages((prev) => [
@@ -145,12 +151,14 @@ export function AiCopilotPanel({
         data.assistantMessage,
       ]);
 
-      onSyncFromChat({
-        blueprint: data.blueprint,
-        skills: data.skills,
-        switchedToBlueprintId: data.switchedToBlueprintId,
-      });
-    } catch {
+      if (!data.guestMode) {
+        onSyncFromChat({
+          blueprint: data.blueprint,
+          skills: data.skills,
+          switchedToBlueprintId: data.switchedToBlueprintId,
+        });
+      }
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
         {
@@ -158,7 +166,9 @@ export function AiCopilotPanel({
           blueprintId: blueprint.id,
           role: "ASSISTANT",
           content:
-            "Unable to reach the advisor endpoint right now. Please try again.",
+            err instanceof Error
+              ? err.message
+              : "Unable to reach the advisor endpoint right now. Please try again.",
           actions: null,
           createdAt: new Date().toISOString(),
         },

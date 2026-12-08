@@ -1,8 +1,8 @@
-import { prisma } from "@/lib/db";
+import { createClient, getVerifiedUser } from "@/lib/supabase/server";
 import {
-  BLUEPRINT_INCLUDE,
-  serializeBlueprint,
-} from "@/lib/skill-serializer";
+  getDatabaseStats,
+  listAllHydratedBlueprints,
+} from "@/lib/blueprint-repo";
 import { rankCoursesForPurpose } from "@/lib/recommendation-engine";
 import { getActiveAiRuntimeInfo } from "@/lib/ai/skill-generator";
 import {
@@ -17,22 +17,15 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [records, counts] = await Promise.all([
-    prisma.skillBlueprint.findMany({
-      orderBy: [{ isCustom: "asc" }, { createdAt: "asc" }],
-      include: BLUEPRINT_INCLUDE,
-    }),
-    Promise.all([
-      prisma.skillBlueprint.count(),
-      prisma.skillPhase.count(),
-      prisma.syllabusModule.count(),
-      prisma.courseOption.count(),
-      prisma.learningResource.count(),
-    ]),
+  const supabase = await createClient();
+  const user = await getVerifiedUser(supabase);
+
+  const [blueprints, dbStats] = await Promise.all([
+    listAllHydratedBlueprints(supabase, user?.id),
+    getDatabaseStats(supabase, user?.id),
   ]);
 
-  const skills: LandingSkillCardData[] = records.map((rec) => {
-    const dto = serializeBlueprint(rec);
+  const skills: LandingSkillCardData[] = blueprints.map((dto) => {
     const allModules = dto.phases.flatMap((p) => p.modules);
 
     const topCourseByPurpose = {} as LandingSkillCardData["topCourseByPurpose"];
@@ -84,13 +77,14 @@ export default async function HomePage() {
     <SkillAtlasLandingPage
       skills={skills}
       dbStats={{
-        blueprints: counts[0],
-        phases: counts[1],
-        modules: counts[2],
-        courses: counts[3],
-        resources: counts[4],
+        blueprints: dbStats.blueprints,
+        phases: dbStats.phases,
+        modules: dbStats.modules,
+        courses: dbStats.courses,
+        resources: dbStats.resources,
       }}
       aiModeLabel={runtime.provider}
+      currentUser={user}
     />
   );
 }

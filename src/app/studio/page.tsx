@@ -1,9 +1,9 @@
-import { prisma } from "@/lib/db";
+import { createClient, getVerifiedUser } from "@/lib/supabase/server";
 import {
-  BLUEPRINT_INCLUDE,
-  listSkillSummaries,
-  serializeBlueprint,
-} from "@/lib/skill-serializer";
+  getDatabaseStats,
+  getFullBlueprint,
+  listVisibleBlueprintSummaries,
+} from "@/lib/blueprint-repo";
 import { getActiveAiRuntimeInfo } from "@/lib/ai/skill-generator";
 import {
   SkillAtlasStudio,
@@ -35,45 +35,34 @@ export default async function StudioPage({
       : "visual-map";
   const requestedPhase = params.phase?.trim() || null;
 
-  const [selectedRecord, fallbackRecord, skills, counts] = await Promise.all([
-    requestedSkill
-      ? prisma.skillBlueprint.findFirst({
-          where: {
-            OR: [{ slug: requestedSkill }, { id: requestedSkill }],
-          },
-          include: BLUEPRINT_INCLUDE,
-        })
-      : Promise.resolve(null),
-    prisma.skillBlueprint.findFirst({
-      orderBy: [{ isCustom: "asc" }, { createdAt: "asc" }],
-      include: BLUEPRINT_INCLUDE,
-    }),
-    listSkillSummaries(),
-    Promise.all([
-      prisma.skillBlueprint.count(),
-      prisma.skillPhase.count(),
-      prisma.syllabusModule.count(),
-      prisma.courseOption.count(),
-      prisma.learningResource.count(),
-      prisma.chatMessage.count(),
-    ]),
-  ]);
+  const supabase = await createClient();
+  const user = await getVerifiedUser(supabase);
 
-  const activeRecord = selectedRecord ?? fallbackRecord;
+  const [selectedBlueprint, fallbackBlueprint, skills, dbStats] =
+    await Promise.all([
+      requestedSkill
+        ? getFullBlueprint(supabase, {
+            idOrSlug: requestedSkill,
+            userId: user?.id,
+          })
+        : Promise.resolve(null),
+      getFullBlueprint(supabase, { userId: user?.id }),
+      listVisibleBlueprintSummaries(supabase, user?.id),
+      getDatabaseStats(supabase, user?.id),
+    ]);
 
-  if (!activeRecord) {
+  const activeBlueprint = selectedBlueprint ?? fallbackBlueprint;
+
+  if (!activeBlueprint) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#eeeff1] p-6">
         <div className="studio-panel max-w-md p-6 text-center">
           <h1 className="text-[18px] font-semibold text-[#18181b]">
-            Database Not Seeded Yet
+            Supabase Database Initializing
           </h1>
           <p className="mt-2 text-[13px] text-[#5f5f68]">
-            Run{" "}
-            <code className="rounded bg-[#f4f4f6] px-1.5 py-0.5 font-mono">
-              npm run db:seed
-            </code>{" "}
-            to load the flagship skill blueprints.
+            No skill blueprints were found yet in Supabase PostgreSQL. Please
+            verify the flagship seed migration has been applied.
           </p>
         </div>
       </main>
@@ -82,20 +71,14 @@ export default async function StudioPage({
 
   return (
     <SkillAtlasStudio
-      initialBlueprint={serializeBlueprint(activeRecord)}
+      initialBlueprint={activeBlueprint}
       initialSkills={skills}
       initialTab={requestedTab}
       initialPhaseKey={requestedPhase}
+      initialUser={user}
       initialRuntimeStats={{
         runtime: getActiveAiRuntimeInfo(),
-        dbStats: {
-          blueprints: counts[0],
-          phases: counts[1],
-          modules: counts[2],
-          courses: counts[3],
-          resources: counts[4],
-          chatMessages: counts[5],
-        },
+        dbStats,
       }}
     />
   );

@@ -1,14 +1,19 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { createClient, getVerifiedUser } from "@/lib/supabase/server";
 import {
-  BLUEPRINT_INCLUDE,
-  listSkillSummaries,
-  persistBlueprintToDb,
-  serializeBlueprint,
-} from "@/lib/skill-serializer";
+  createCustomBlueprintInSupabase,
+  getFullBlueprint,
+  listVisibleBlueprintSummaries,
+  updateUserBlueprintPreferences,
+} from "@/lib/blueprint-repo";
 import { runSkillAdvisorAgent } from "@/lib/ai/chat-agent";
 import { generateSkillBlueprint } from "@/lib/ai/skill-generator";
+import {
+  applyRateLimitHeaders,
+  enforceRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 import type { ChatActionPayload } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -20,37 +25,40 @@ const ChatPostSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const supabase = await createClient();
+    const user = await getVerifiedUser(supabase);
+
+    const rl = await enforceRateLimit({
+      req,
+      policy: "ai-chat",
+      userId: user?.id,
+      supabase,
+    });
+    if (!rl.allowed) return rateLimitExceededResponse(rl);
+
     const body = await req.json();
     const parsed = ChatPostSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid chat message" },
-        { status: 400 }
+      return applyRateLimitHeaders(
+        NextResponse.json({ error: "Invalid chat message" }, { status: 400 }),
+        rl
       );
     }
 
-    const record = await prisma.skillBlueprint.findUnique({
-      where: { id: parsed.data.blueprintId },
-      include: BLUEPRINT_INCLUDE,
+    const blueprint = await getFullBlueprint(supabase, {
+      idOrSlug: parsed.data.blueprintId,
+      userId: user?.id,
     });
 
-    if (!record) {
-      return NextResponse.json(
-        { error: "Skill blueprint not found" },
-        { status: 404 }
+    if (!blueprint) {
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          { error: "Skill blueprint not found" },
+          { status: 404 }
+        ),
+        rl
       );
     }
-
-    const blueprint = serializeBlueprint(record);
-
-    const userMsg = await prisma.chatMessage.create({
-      data: {
-        blueprintId: blueprint.id,
-        role: "USER",
-        content: parsed.data.message,
-        actionsJson: JSON.stringify({}),
-      },
-    });
 
     const plan = await runSkillAdvisorAgent({
       blueprint,
@@ -61,24 +69,77 @@ export async function POST(req: Request) {
       })),
     });
 
+    // Guests can chat with Gemini in read-only preview mode without mutating DB state.
+    if (!user) {
+      const now = new Date().toISOString();
+      return applyRateLimitHeaders(
+        NextResponse.json({
+          guestMode: true,
+          userMessage: {
+            id: `guest-u-${Date.now()}`,
+            blueprintId: blueprint.id,
+            role: "USER",
+            content: parsed.data.message,
+            actions: null,
+            createdAt: now,
+          },
+          assistantMessage: {
+            id: `guest-a-${Date.now() + 1}`,
+            blueprintId: blueprint.id,
+            role: "ASSISTANT",
+            content: plan.reply,
+            actions: null,
+            createdAt: now,
+          },
+          blueprint,
+          skills: await listVisibleBlueprintSummaries(supabase, null),
+          switchedToBlueprintId: null,
+        }),
+        rl
+      );
+    }
+
+    // Signed-in workspace: persist user message + execute structured workspace actions
+    const { data: userMsg, error: userMsgErr } = await supabase
+      .from("chat_messages")
+      .insert({
+        blueprint_id: blueprint.id,
+        user_id: user.id,
+        role: "USER",
+        content: parsed.data.message,
+        actions: {},
+      })
+      .select("id, blueprint_id, role, content, created_at")
+      .single();
+
+    if (userMsgErr || !userMsg) {
+      throw new Error(userMsgErr?.message || "Failed to persist user message");
+    }
+
     const actions: ChatActionPayload = {};
 
-    // Execute structured agentic database mutations
     if (plan.switchPurposeTo) {
-      await prisma.skillBlueprint.update({
-        where: { id: blueprint.id },
-        data: { selectedPurpose: plan.switchPurposeTo },
+      await updateUserBlueprintPreferences(supabase, user.id, blueprint.id, {
+        selectedPurpose: plan.switchPurposeTo,
       });
       actions.switchedPurpose = plan.switchPurposeTo;
     }
 
     if (plan.completePhaseNumber) {
       const targetPhase = blueprint.phases[plan.completePhaseNumber - 1];
-      if (targetPhase) {
-        await prisma.syllabusModule.updateMany({
-          where: { phaseId: targetPhase.id },
-          data: { completed: true },
-        });
+      if (targetPhase && targetPhase.modules.length > 0) {
+        const nowIso = new Date().toISOString();
+        await supabase.from("user_module_progress").upsert(
+          targetPhase.modules.map((m) => ({
+            user_id: user.id,
+            module_id: m.id,
+            blueprint_id: blueprint.id,
+            completed: true,
+            notes: m.notes || "",
+            updated_at: nowIso,
+          })),
+          { onConflict: "user_id,module_id" }
+        );
         actions.completedModules = targetPhase.modules.map((m) => ({
           id: m.id,
           code: m.code,
@@ -89,21 +150,20 @@ export async function POST(req: Request) {
 
     if (plan.addResource) {
       const nextOrder = blueprint.resources.length;
-      await prisma.learningResource.create({
-        data: {
-          blueprintId: blueprint.id,
-          orderIndex: nextOrder,
-          category: plan.addResource.category,
-          title: plan.addResource.title,
-          provider: plan.addResource.provider,
-          cost: plan.addResource.cost || "Free",
-          phaseLabel: plan.addResource.phase || "Phase 01",
-          purposeFit: plan.addResource.purposeFit || "Mental Map",
-          color: "cobalt",
-          description: plan.addResource.desc,
-          url: plan.addResource.url || "https://roadmap.sh",
-          chaptersJson: JSON.stringify([]),
-        },
+      await supabase.from("learning_resources").insert({
+        blueprint_id: blueprint.id,
+        user_id: user.id,
+        order_index: nextOrder,
+        category: plan.addResource.category,
+        title: plan.addResource.title,
+        provider: plan.addResource.provider,
+        cost: plan.addResource.cost || "Free",
+        phase_label: plan.addResource.phase || "Phase 01",
+        purpose_fit: plan.addResource.purposeFit || "Mental Map",
+        color: "cobalt",
+        description: plan.addResource.desc,
+        url: plan.addResource.url || "https://roadmap.sh",
+        chapters: [],
       });
       actions.addedResource = {
         title: plan.addResource.title,
@@ -119,9 +179,11 @@ export async function POST(req: Request) {
         experienceLevel: plan.generateNewSkill.experienceLevel,
         purpose: plan.generateNewSkill.purpose,
       });
-      const savedNew = await persistBlueprintToDb(rawNew, {
-        ensureUniqueSlug: true,
-      });
+      const savedNew = await createCustomBlueprintInSupabase(
+        supabase,
+        user.id,
+        rawNew
+      );
       createdBlueprintId = savedNew.id;
       actions.generatedSkill = {
         id: savedNew.id,
@@ -130,43 +192,57 @@ export async function POST(req: Request) {
       };
     }
 
-    const assistantMsg = await prisma.chatMessage.create({
-      data: {
-        blueprintId: blueprint.id,
+    const { data: assistantMsg, error: asstErr } = await supabase
+      .from("chat_messages")
+      .insert({
+        blueprint_id: blueprint.id,
+        user_id: user.id,
         role: "ASSISTANT",
         content: plan.reply,
-        actionsJson: JSON.stringify(actions),
-      },
-    });
-
-    const refreshedRecord = await prisma.skillBlueprint.findUnique({
-      where: { id: createdBlueprintId ?? blueprint.id },
-      include: BLUEPRINT_INCLUDE,
-    });
-
-    const skills = await listSkillSummaries();
-
-    return NextResponse.json({
-      userMessage: {
-        id: userMsg.id,
-        blueprintId: userMsg.blueprintId,
-        role: "USER",
-        content: userMsg.content,
-        actions: null,
-        createdAt: userMsg.createdAt.toISOString(),
-      },
-      assistantMessage: {
-        id: assistantMsg.id,
-        blueprintId: assistantMsg.blueprintId,
-        role: "ASSISTANT",
-        content: assistantMsg.content,
         actions,
-        createdAt: assistantMsg.createdAt.toISOString(),
-      },
-      blueprint: refreshedRecord ? serializeBlueprint(refreshedRecord) : null,
-      skills,
-      switchedToBlueprintId: createdBlueprintId,
-    });
+      })
+      .select("id, blueprint_id, role, content, created_at")
+      .single();
+
+    if (asstErr || !assistantMsg) {
+      throw new Error(
+        asstErr?.message || "Failed to persist assistant message"
+      );
+    }
+
+    const [refreshedBlueprint, skills] = await Promise.all([
+      getFullBlueprint(supabase, {
+        idOrSlug: createdBlueprintId ?? blueprint.id,
+        userId: user.id,
+      }),
+      listVisibleBlueprintSummaries(supabase, user.id),
+    ]);
+
+    return applyRateLimitHeaders(
+      NextResponse.json({
+        guestMode: false,
+        userMessage: {
+          id: userMsg.id,
+          blueprintId: userMsg.blueprint_id,
+          role: "USER",
+          content: userMsg.content,
+          actions: null,
+          createdAt: userMsg.created_at,
+        },
+        assistantMessage: {
+          id: assistantMsg.id,
+          blueprintId: assistantMsg.blueprint_id,
+          role: "ASSISTANT",
+          content: assistantMsg.content,
+          actions: Object.keys(actions).length > 0 ? actions : null,
+          createdAt: assistantMsg.created_at,
+        },
+        blueprint: refreshedBlueprint,
+        skills,
+        switchedToBlueprintId: createdBlueprintId,
+      }),
+      rl
+    );
   } catch (err) {
     console.error("[POST /api/chat]", err);
     return NextResponse.json(
@@ -178,20 +254,43 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const { searchParams } = new URL(req.url);
-    const blueprintId = searchParams.get("blueprintId");
-    if (!blueprintId) {
+    const supabase = await createClient();
+    const user = await getVerifiedUser(supabase);
+
+    if (!user) {
       return NextResponse.json(
-        { error: "blueprintId is required" },
-        { status: 400 }
+        { error: "Sign in to clear chat history.", code: "AUTH_REQUIRED" },
+        { status: 401 }
       );
     }
 
-    await prisma.chatMessage.deleteMany({
-      where: { blueprintId },
+    const rl = await enforceRateLimit({
+      req,
+      policy: "mutations",
+      userId: user.id,
+      supabase,
     });
+    if (!rl.allowed) return rateLimitExceededResponse(rl);
 
-    return NextResponse.json({ ok: true });
+    const { searchParams } = new URL(req.url);
+    const blueprintId = searchParams.get("blueprintId");
+    if (!blueprintId) {
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          { error: "blueprintId is required" },
+          { status: 400 }
+        ),
+        rl
+      );
+    }
+
+    await supabase
+      .from("chat_messages")
+      .delete()
+      .eq("blueprint_id", blueprintId)
+      .eq("user_id", user.id);
+
+    return applyRateLimitHeaders(NextResponse.json({ ok: true }), rl);
   } catch (err) {
     console.error("[DELETE /api/chat]", err);
     return NextResponse.json(

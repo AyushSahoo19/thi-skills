@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Award,
   BookOpen,
@@ -12,17 +13,23 @@ import {
   Cpu,
   Home,
   Layers,
+  LogIn,
+  LogOut,
   MessageSquareText,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   Scale,
   Search,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Workflow,
 } from "lucide-react";
 import { BrandMark, PurposeIcon } from "@/components/ui/BrandMark";
+import { AuthModal } from "@/components/auth/AuthModal";
+import { createClient } from "@/lib/supabase/client";
+import type { AuthenticatedUserSummary } from "@/lib/supabase/server";
 import { VisualMapSection } from "@/components/workspace/VisualMapSection";
 import { TransformerFlowExplainer } from "@/components/workspace/TransformerFlowExplainer";
 import { CourseCompareSection } from "@/components/workspace/CourseCompareSection";
@@ -79,13 +86,23 @@ export function SkillAtlasStudio({
   initialRuntimeStats,
   initialTab = "visual-map",
   initialPhaseKey = null,
+  initialUser = null,
 }: {
   initialBlueprint: SkillBlueprintDTO;
   initialSkills: SkillSummaryDTO[];
   initialRuntimeStats: RuntimeStats;
   initialTab?: WorkspaceTab;
   initialPhaseKey?: string | null;
+  initialUser?: AuthenticatedUserSummary | null;
 }) {
+  const router = useRouter();
+  const [currentUser, setCurrentUser] =
+    useState<AuthenticatedUserSummary | null>(initialUser);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authReason, setAuthReason] = useState<string | null>(null);
+  const [openGenAfterAuth, setOpenGenAfterAuth] = useState(false);
+  const [workspaceNotice, setWorkspaceNotice] = useState<string | null>(null);
+
   const [blueprint, setBlueprint] =
     useState<SkillBlueprintDTO>(initialBlueprint);
   const [skills, setSkills] = useState<SkillSummaryDTO[]>(initialSkills);
@@ -149,7 +166,31 @@ export function SkillAtlasStudio({
       const data = await res.json();
       setSkills(data.skills);
       setRuntimeStats({ runtime: data.runtime, dbStats: data.dbStats });
+      if (data.user !== undefined) {
+        setCurrentUser(data.user);
+      }
     }
+  }
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setCurrentUser(null);
+    setWorkspaceNotice("Signed out. Browsing flagship roadmaps in guest mode.");
+    await refreshRuntimeStats();
+    router.refresh();
+  }
+
+  function handleOpenGenerateModal() {
+    if (!currentUser) {
+      setOpenGenAfterAuth(true);
+      setAuthReason(
+        "Sign in to generate custom AI skill blueprints and save them privately to your Supabase workspace."
+      );
+      setAuthModalOpen(true);
+      return;
+    }
+    setGenerateModalOpen(true);
   }
 
   async function selectSkill(
@@ -188,6 +229,12 @@ export function SkillAtlasStudio({
 
   async function handleSelectPurpose(purposeId: LearningPurposeId) {
     setBlueprint((prev) => ({ ...prev, selectedPurpose: purposeId }));
+    if (!currentUser) {
+      setWorkspaceNotice(
+        "Previewing purpose filter as guest — sign in to persist your workspace preferences."
+      );
+      return;
+    }
     const res = await fetch(`/api/skills/${encodeURIComponent(blueprint.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -201,6 +248,9 @@ export function SkillAtlasStudio({
           s.id === blueprint.id ? { ...s, selectedPurpose: purposeId } : s
         )
       );
+    } else if (res.status === 429) {
+      const err = await res.json().catch(() => ({}));
+      setWorkspaceNotice(err.error || "Rate limit reached. Please wait a moment.");
     }
   }
 
@@ -215,15 +265,37 @@ export function SkillAtlasStudio({
       })),
     }));
 
-    await fetch(`/api/modules/${encodeURIComponent(moduleId)}`, {
+    if (!currentUser) {
+      setWorkspaceNotice(
+        "Guest preview mode — sign in to save your topic mastery progress permanently in Supabase."
+      );
+      return;
+    }
+
+    const res = await fetch(`/api/modules/${encodeURIComponent(moduleId)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ completed: nextCompleted }),
     });
+    if (res.status === 429) {
+      const err = await res.json().catch(() => ({}));
+      setWorkspaceNotice(err.error || "Rate limit reached. Please wait a moment.");
+      return;
+    }
     await refreshRuntimeStats();
   }
 
   async function handleResetProgress() {
+    if (!currentUser) {
+      setBlueprint((prev) => ({
+        ...prev,
+        phases: prev.phases.map((ph) => ({
+          ...ph,
+          modules: ph.modules.map((m) => ({ ...m, completed: false })),
+        })),
+      }));
+      return;
+    }
     const res = await fetch(`/api/skills/${encodeURIComponent(blueprint.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -238,6 +310,12 @@ export function SkillAtlasStudio({
 
   async function handleChangeDailyHours(hours: number) {
     setBlueprint((prev) => ({ ...prev, dailyHours: hours }));
+    if (!currentUser) {
+      setWorkspaceNotice(
+        "Guest preview mode — sign in to save your daily study schedule."
+      );
+      return;
+    }
     await fetch(`/api/skills/${encodeURIComponent(blueprint.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -338,7 +416,7 @@ export function SkillAtlasStudio({
 
           <button
             type="button"
-            onClick={() => setGenerateModalOpen(true)}
+            onClick={handleOpenGenerateModal}
             className="inline-flex h-8 items-center gap-1 rounded-[9px] bg-[#104bff] px-3 text-[12px] font-medium text-white shadow-[0_1px_3px_rgba(16,75,255,0.3)] transition hover:bg-[#0a3ee0]"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={2} />
@@ -358,6 +436,40 @@ export function SkillAtlasStudio({
             <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
             <span className="hidden sm:inline">AI Copilot</span>
           </button>
+
+          {currentUser ? (
+            <div className="hidden items-center gap-1.5 rounded-[9px] border border-[#e4e4e7] bg-[#f8f9fa] pl-2 pr-1.5 py-1 md:flex">
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#104bff] font-mono text-[10px] font-semibold text-white">
+                {(currentUser.displayName[0] || "U").toUpperCase()}
+              </span>
+              <span className="max-w-[110px] truncate text-[11.5px] font-medium text-[#18181b]">
+                {currentUser.displayName}
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#71717a] transition hover:bg-white hover:text-[#18181b]"
+                title="Sign out"
+              >
+                <LogOut className="h-3.5 w-3.5" strokeWidth={1.7} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setOpenGenAfterAuth(false);
+                setAuthReason(
+                  "Sign in to sync mastery progress, personal study preferences, and private AI roadmaps across devices."
+                );
+                setAuthModalOpen(true);
+              }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-[#e4e4e7] bg-white px-2.5 text-[12px] font-medium text-[#18181b] transition hover:border-[#104bff] hover:text-[#104bff]"
+            >
+              <LogIn className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <span className="hidden sm:inline">Sign In</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -380,7 +492,7 @@ export function SkillAtlasStudio({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setGenerateModalOpen(true)}
+                  onClick={handleOpenGenerateModal}
                   className="inline-flex h-7 items-center gap-1 rounded-[8px] border border-[#e4e4e7] bg-white px-2 text-[11px] font-medium text-[#18181b] transition hover:border-[#104bff] hover:text-[#104bff]"
                 >
                   <Plus className="h-3 w-3" strokeWidth={2} />
@@ -558,16 +670,60 @@ export function SkillAtlasStudio({
               </div>
             </div>
 
-            <div className="mt-3 rounded-[10px] border border-[#eceef2] bg-[#f8f9fa] px-3 py-2">
-              <div className="flex items-center justify-between font-mono text-[9.5px] text-[#71717a]">
-                <span>PHASED DB</span>
-                <span className="font-medium text-[#1f9e68]">SYNCED</span>
+            <div className="mt-3 space-y-2">
+              <div className="rounded-[10px] border border-[#eceef2] bg-[#f8f9fa] px-3 py-2">
+                <div className="flex items-center justify-between font-mono text-[9.5px] text-[#71717a]">
+                  <span>SUPABASE POSTGRES</span>
+                  <span className="font-medium text-[#1f9e68]">
+                    {currentUser ? "RLS SYNCED" : "GUEST"}
+                  </span>
+                </div>
+                <div className="mt-0.5 font-mono text-[10.5px] text-[#3f3f46]">
+                  {runtimeStats.dbStats.phases} phases ·{" "}
+                  {runtimeStats.dbStats.modules} topics ·{" "}
+                  {runtimeStats.dbStats.courses} courses
+                </div>
               </div>
-              <div className="mt-0.5 font-mono text-[10.5px] text-[#3f3f46]">
-                {runtimeStats.dbStats.phases} phases ·{" "}
-                {runtimeStats.dbStats.modules} topics ·{" "}
-                {runtimeStats.dbStats.courses} courses
-              </div>
+              {currentUser ? (
+                <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[#e4e4e7] bg-white px-2.5 py-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#104bff]/10 font-mono text-[10.5px] font-semibold text-[#104bff]">
+                      {(currentUser.displayName[0] || "U").toUpperCase()}
+                    </span>
+                    <div className="min-w-0 leading-tight">
+                      <div className="truncate text-[11.5px] font-semibold text-[#18181b]">
+                        {currentUser.displayName}
+                      </div>
+                      <div className="truncate text-[10px] text-[#71717a]">
+                        {currentUser.email}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#71717a] transition hover:bg-[#f4f4f6] hover:text-[#18181b]"
+                    title="Sign out"
+                  >
+                    <LogOut className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenGenAfterAuth(false);
+                    setAuthReason(
+                      "Create a free workspace to save mastery progress, custom AI blueprints, and private AI Copilot chats."
+                    );
+                    setAuthModalOpen(true);
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-[10px] border border-[#104bff]/25 bg-[#f5f8ff] px-3 py-2 text-[11.5px] font-medium text-[#104bff] transition hover:bg-[#e9efff]"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  <span>Sign in to save workspace</span>
+                </button>
+              )}
             </div>
           </aside>
         )}
@@ -576,6 +732,41 @@ export function SkillAtlasStudio({
         {/* MIDDLE SECTION: DOMAIN NAME AT TOP -> ONE UNIFIED FILTER LINE   */}
         {/* =============================================================== */}
         <main className="min-w-0 flex-1 space-y-2.5">
+          {workspaceNotice && (
+            <div className="studio-panel flex flex-wrap items-center justify-between gap-2 border-[#104bff]/25 bg-[#f5f8ff] px-4 py-2 text-[12px] text-[#1e3a8a]">
+              <div className="flex items-center gap-2">
+                <ShieldCheck
+                  className="h-4 w-4 shrink-0 text-[#104bff]"
+                  strokeWidth={1.8}
+                />
+                <span>{workspaceNotice}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {!currentUser && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenGenAfterAuth(false);
+                      setAuthReason(
+                        "Sign in to save your mastery checkboxes, purpose preferences, and custom AI roadmaps permanently."
+                      );
+                      setAuthModalOpen(true);
+                    }}
+                    className="rounded-[7px] bg-[#104bff] px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-[#0a3ee0]"
+                  >
+                    Sign In
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setWorkspaceNotice(null)}
+                  className="text-[11px] font-medium text-[#52525b] hover:text-[#18181b]"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
           {/* Mobile Skill Switcher */}
           <div className="studio-panel flex items-center gap-2 p-2.5 lg:hidden">
             <select
@@ -856,6 +1047,33 @@ export function SkillAtlasStudio({
           setActiveTab("visual-map");
           setFocusedPhaseKey(null);
           refreshRuntimeStats();
+        }}
+      />
+
+      {/* SUPABASE AUTH WORKSPACE MODAL */}
+      <AuthModal
+        open={authModalOpen}
+        reason={authReason}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setOpenGenAfterAuth(false);
+        }}
+        onSuccess={async (user) => {
+          setCurrentUser(user);
+          setWorkspaceNotice(null);
+          await refreshRuntimeStats();
+          const res = await fetch(
+            `/api/skills/${encodeURIComponent(blueprint.id)}`,
+            { cache: "no-store" }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (data.blueprint) setBlueprint(data.blueprint);
+          }
+          if (openGenAfterAuth) {
+            setOpenGenAfterAuth(false);
+            setGenerateModalOpen(true);
+          }
         }}
       />
     </div>
