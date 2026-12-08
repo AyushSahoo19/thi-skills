@@ -331,57 +331,141 @@ export function SkillAtlasLandingPage({
 
       {/* 2. HERO SECTION — Full-bleed edge-to-edge Cobalt Blueprint (zero top or side white gaps) */}
       <section className="blueprint-hero-vignette relative w-full overflow-hidden px-6 pb-[255px] pt-[108px] text-center text-white sm:pb-[295px] sm:pt-[128px]">
-        <div className="mx-auto flex max-w-[920px] flex-col items-center">
+        <div className="relative mx-auto max-w-[1380px]">
+          {/* Left Translucent Glass Card: Sequenced Phases */}
           <Link
-            href="/studio?tab=flow-explainer"
-            className="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3 text-[12px] font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
+            href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=visual-map`}
+            className="group absolute left-0 top-10 hidden w-[212px] rounded-[16px] border border-white/[0.18] bg-white/[0.08] p-3.5 text-left shadow-[0_18px_40px_-16px_rgba(7,22,82,0.45)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/32 hover:bg-white/[0.13] xl:block 2xl:left-2 2xl:w-[228px]"
           >
-            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#104bff]">
-              THI Skills · Live
-            </span>
-            <span className="text-white/95">
-              5-Tier Blueprints · Flow Explainer · Course Engine
-            </span>
-            <ArrowRight
-              className="h-3.5 w-3.5 text-white/80 transition-transform group-hover:translate-x-0.5"
-              strokeWidth={1.8}
-            />
+            <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-white/75">
+              <span>PHASED ROADMAP</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+            </div>
+            <div className="mt-1.5 truncate text-[12px] font-semibold text-white">
+              {activePreviewSkill?.title ?? "AI & ML Infrastructure"}
+            </div>
+            <div className="mt-2.5 space-y-1.5">
+              {(activePreviewSkill?.phases ?? []).slice(0, 5).map((ph, idx) => (
+                <div
+                  key={ph.id}
+                  className="flex items-center justify-between gap-2 rounded-[8px] border border-white/[0.08] bg-white/[0.07] px-2 py-1 text-[11px] text-white/95"
+                >
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="font-mono text-[9.5px] text-white/65">
+                      0{idx + 1}
+                    </span>
+                    <span className="truncate font-medium">{ph.title}</span>
+                  </div>
+                  <span className="shrink-0 font-mono text-[9.5px] text-white/65">
+                    {ph.total}u
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2.5 flex items-center justify-between border-t border-white/12 pt-2 font-mono text-[9.5px] text-white/80 group-hover:text-white">
+              <span>{activePreviewSkill?.phaseCount ?? 6} sequenced phases</span>
+              <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </div>
           </Link>
 
-          <h1 className="mt-7 max-w-[880px] text-[38px] font-medium leading-[0.98] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[62px] lg:text-[72px]">
-            Master any skill with phased blueprints and course clarity.
-          </h1>
+          {/* Right Translucent Glass Card: Recommended Course Verdict */}
+          <Link
+            href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=course-engine`}
+            className="group absolute right-0 top-10 hidden w-[212px] rounded-[16px] border border-white/[0.18] bg-white/[0.08] p-3.5 text-left shadow-[0_18px_40px_-16px_rgba(7,22,82,0.45)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/32 hover:bg-white/[0.13] xl:block 2xl:right-2 2xl:w-[228px]"
+          >
+            <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-white/75">
+              <span>COURSE ENGINE</span>
+              <span className="rounded bg-white/18 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                #1 PICK
+              </span>
+            </div>
+            <div className="mt-2 line-clamp-2 text-[12.5px] font-semibold leading-snug text-white">
+              {previewTopCourse?.shortTitle ?? "CS50 AI with Python"}
+            </div>
+            <div className="mt-0.5 font-mono text-[10px] text-white/75">
+              {previewTopCourse?.platform ?? "Harvard OCW"} ·{" "}
+              {previewTopCourse?.score ?? 95}/100
+            </div>
+            <div className="mt-3 space-y-2">
+              {[
+                { label: "Coverage", val: previewTopCourse?.coverage ?? 94 },
+                { label: "Depth", val: previewTopCourse?.depth ?? 91 },
+                { label: "Hands-On", val: previewTopCourse?.handsOn ?? 95 },
+                { label: "Visual", val: previewTopCourse?.visual ?? 93 },
+              ].map((m) => (
+                <div key={m.label} className="space-y-1">
+                  <div className="flex justify-between font-mono text-[9px] text-white/80">
+                    <span>{m.label}</span>
+                    <span>{m.val}%</span>
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/18">
+                    <div
+                      className="h-full rounded-full bg-white"
+                      style={{ width: `${m.val}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-white/12 pt-2 font-mono text-[9.5px] text-white/80 group-hover:text-white">
+              <span>Compare {activePreviewSkill?.courseCount ?? 5} courses</span>
+              <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </div>
+          </Link>
 
-          <p className="mt-6 max-w-[630px] text-[15.5px] leading-[1.55] text-white/85 sm:text-[17.5px]">
-            See the entire skill architecture first, define your purpose of
-            learning, compare courses across Coursera, Udemy, YouTube &amp; OCW,
-            and follow sequenced phases backed by a grounded AI Copilot.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {/* Center Hero Content (Original clean typography & spacing) */}
+          <div className="mx-auto flex max-w-[780px] flex-col items-center">
             <Link
-              href="/studio"
-              className="group inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#104bff] shadow-sm transition hover:bg-[#e9efff] active:translate-y-[1px]"
+              href="/studio?tab=flow-explainer"
+              className="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3 text-[12px] font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
             >
-              Open THI Skills Studio free
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#104bff]">
+                THI Skills · Live
+              </span>
+              <span className="text-white/95">
+                5-Tier Blueprints · Flow Explainer · Course Engine
+              </span>
               <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                className="h-3.5 w-3.5 text-white/80 transition-transform group-hover:translate-x-0.5"
                 strokeWidth={1.8}
               />
             </Link>
-            <a
-              href="#roadmaps"
-              className="inline-flex h-[42px] items-center rounded-[10px] px-5 text-[14px] font-medium text-white ring-1 ring-inset ring-white/35 transition hover:bg-white/10"
-            >
-              Explore domain roadmaps
-            </a>
-          </div>
 
-          <p className="mt-4 font-mono text-[11.5px] text-white/75">
-            {dbStats.blueprints} Domain Atlases · {dbStats.phases} Sequenced
-            Phases · {dbStats.modules} Syllabus Topics · {dbStats.courses}{" "}
-            Compared Courses
-          </p>
+            <h1 className="mt-7 max-w-[760px] text-[38px] font-medium leading-[0.98] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[60px] lg:text-[68px]">
+              Master any skill with phased blueprints and course clarity.
+            </h1>
+
+            <p className="mt-6 max-w-[620px] text-[15.5px] leading-[1.55] text-white/85 sm:text-[17.5px]">
+              See the entire skill architecture first, define your purpose of
+              learning, compare courses across Coursera, Udemy, YouTube &amp; OCW,
+              and follow sequenced phases backed by a grounded AI Copilot.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/studio"
+                className="group inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#104bff] shadow-sm transition hover:bg-[#e9efff] active:translate-y-[1px]"
+              >
+                Open THI Skills Studio free
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  strokeWidth={1.8}
+                />
+              </Link>
+              <a
+                href="#roadmaps"
+                className="inline-flex h-[42px] items-center rounded-[10px] px-5 text-[14px] font-medium text-white ring-1 ring-inset ring-white/35 transition hover:bg-white/10"
+              >
+                Explore domain roadmaps
+              </a>
+            </div>
+
+            <p className="mt-4 font-mono text-[11.5px] text-white/75">
+              {dbStats.blueprints} Domain Atlases · {dbStats.phases} Sequenced
+              Phases · {dbStats.modules} Syllabus Topics · {dbStats.courses}{" "}
+              Compared Courses
+            </p>
+          </div>
         </div>
       </section>
 
