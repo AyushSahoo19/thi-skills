@@ -11,7 +11,6 @@ import {
   BookOpen,
   CalendarClock,
   Check,
-  CheckCircle2,
   Cpu,
   Database,
   Eye,
@@ -332,248 +331,57 @@ export function SkillAtlasLandingPage({
 
       {/* 2. HERO SECTION — Full-bleed edge-to-edge Cobalt Blueprint (zero top or side white gaps) */}
       <section className="blueprint-hero-vignette relative w-full overflow-hidden px-6 pb-[255px] pt-[108px] text-center text-white sm:pb-[295px] sm:pt-[128px]">
-        <div className="relative mx-auto max-w-[1400px]">
-          {/* Left Premium Glass Instrument: Connected Phased Roadmap */}
-          <div className="absolute left-0 top-3 hidden w-[232px] xl:block 2xl:left-2 2xl:w-[248px]">
+        <div className="mx-auto flex max-w-[920px] flex-col items-center">
+          <Link
+            href="/studio?tab=flow-explainer"
+            className="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3 text-[12px] font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
+          >
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#104bff]">
+              THI Skills · Live
+            </span>
+            <span className="text-white/95">
+              5-Tier Blueprints · Flow Explainer · Course Engine
+            </span>
+            <ArrowRight
+              className="h-3.5 w-3.5 text-white/80 transition-transform group-hover:translate-x-0.5"
+              strokeWidth={1.8}
+            />
+          </Link>
+
+          <h1 className="mt-7 max-w-[880px] text-[38px] font-medium leading-[0.98] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[62px] lg:text-[72px]">
+            Master any skill with phased blueprints and course clarity.
+          </h1>
+
+          <p className="mt-6 max-w-[630px] text-[15.5px] leading-[1.55] text-white/85 sm:text-[17.5px]">
+            See the entire skill architecture first, define your purpose of
+            learning, compare courses across Coursera, Udemy, YouTube &amp; OCW,
+            and follow sequenced phases backed by a grounded AI Copilot.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=visual-map`}
-              className="hero-glass-card group relative block overflow-hidden rounded-[20px] p-4 text-left transition-all duration-300 hover:-translate-y-1"
+              href="/studio"
+              className="group inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#104bff] shadow-sm transition hover:bg-[#e9efff] active:translate-y-[1px]"
             >
-              {/* Top specular rim highlight */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent"
-              />
-
-              {/* Header */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-[8px] bg-white/15 ring-1 ring-inset ring-white/25">
-                    <Layers className="h-3.5 w-3.5 text-white" strokeWidth={1.9} />
-                  </span>
-                  <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/85">
-                    Phased Track
-                  </span>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/18 px-2 py-0.5 font-mono text-[9px] font-medium text-emerald-100 ring-1 ring-inset ring-emerald-300/30">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-                  {activePreviewSkill?.phaseCount ?? 6} Phases
-                </span>
-              </div>
-
-              <div className="mt-2.5 truncate text-[13px] font-semibold tracking-[-0.015em] text-white">
-                {activePreviewSkill?.title ?? "AI & ML Infrastructure"}
-              </div>
-
-              {/* Connected Vertical Sequence Spine */}
-              <div className="relative mt-3.5 space-y-2 pl-4">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-2.5 left-[5px] top-2 w-px bg-gradient-to-b from-white/70 via-white/30 to-white/10"
-                />
-                {(activePreviewSkill?.phases ?? [])
-                  .slice(0, 4)
-                  .map((ph, idx) => {
-                    const isFirst = idx === 0;
-                    return (
-                      <div
-                        key={ph.id}
-                        className={cn(
-                          "relative flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 transition",
-                          isFirst
-                            ? "bg-white/[0.16] ring-1 ring-inset ring-white/25"
-                            : "bg-white/[0.06] ring-1 ring-inset ring-white/[0.08] group-hover:bg-white/[0.10]"
-                        )}
-                      >
-                        {/* Spine Node */}
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "absolute -left-[15px] top-1/2 -translate-y-1/2 rounded-full",
-                            isFirst
-                              ? "h-2.5 w-2.5 bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)] ring-2 ring-[#104bff]"
-                              : "h-2 w-2 bg-white/45 ring-2 ring-[#104bff]/80"
-                          )}
-                        />
-                        <div className="flex min-w-0 items-center gap-1.5">
-                          <span className="font-mono text-[9.5px] font-semibold text-blue-100/80">
-                            0{idx + 1}
-                          </span>
-                          <span className="truncate text-[11.5px] font-medium text-white">
-                            {ph.title}
-                          </span>
-                        </div>
-                        <span className="shrink-0 rounded-md bg-white/12 px-1.5 py-0.5 font-mono text-[9px] text-white/85">
-                          {ph.total}u
-                        </span>
-                      </div>
-                    );
-                  })}
-              </div>
-
-              {/* Footer */}
-              <div className="mt-3.5 flex items-center justify-between border-t border-white/14 pt-2.5 text-[11px] font-medium text-white/85 group-hover:text-white">
-                <span>Inspect visual blueprint</span>
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </div>
-            </Link>
-
-            {/* Subtle detached micro-badge underneath for architectural depth */}
-            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.09] px-3 py-1 font-mono text-[9.5px] text-white/85 backdrop-blur-md">
-              <CheckCircle2 className="h-3 w-3 text-emerald-300" strokeWidth={2} />
-              <span>Prereq-locked · Zero skipped basics</span>
-            </div>
-          </div>
-
-          {/* Right Premium Glass Instrument: Cross-Platform Course Verdict */}
-          <div className="absolute right-0 top-12 hidden w-[238px] xl:block 2xl:right-2 2xl:w-[254px]">
-            <Link
-              href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=course-engine`}
-              className="hero-glass-card group relative block overflow-hidden rounded-[20px] p-4 text-left transition-all duration-300 hover:-translate-y-1"
-            >
-              {/* Top specular rim highlight */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent"
-              />
-
-              {/* Header with Jewel Score Badge */}
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-[7px] bg-white/15 ring-1 ring-inset ring-white/25">
-                      <Scale className="h-3 w-3 text-white" strokeWidth={1.9} />
-                    </span>
-                    <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-white/85">
-                      Best Course Pick
-                    </span>
-                  </div>
-                  <div className="mt-2 line-clamp-2 text-[13px] font-semibold leading-snug tracking-[-0.015em] text-white">
-                    {previewTopCourse?.shortTitle ?? "CS50 AI with Python"}
-                  </div>
-                  <div className="mt-0.5 font-mono text-[10px] text-blue-100/80">
-                    {previewTopCourse?.platform ?? "Harvard OCW"}
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 flex-col items-center justify-center rounded-[12px] bg-white px-2.5 py-1.5 text-[#0d3de0] shadow-[0_6px_16px_-4px_rgba(4,16,68,0.35)]">
-                  <span className="font-mono text-[15px] font-bold leading-none tracking-[-0.03em]">
-                    {previewTopCourse?.score ?? 95}
-                  </span>
-                  <span className="mt-0.5 font-mono text-[8px] font-semibold uppercase tracking-wider text-[#104bff]/75">
-                    FIT
-                  </span>
-                </div>
-              </div>
-
-              {/* 4 Precision Gradient Metric Bars */}
-              <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-[12px] bg-white/[0.07] p-2.5 ring-1 ring-inset ring-white/[0.10]">
-                {[
-                  { label: "Coverage", val: previewTopCourse?.coverage ?? 94 },
-                  { label: "Depth", val: previewTopCourse?.depth ?? 91 },
-                  { label: "Hands-On", val: previewTopCourse?.handsOn ?? 95 },
-                  { label: "Visual", val: previewTopCourse?.visual ?? 93 },
-                ].map((m) => (
-                  <div key={m.label} className="space-y-1">
-                    <div className="flex items-center justify-between font-mono text-[9px] text-white/85">
-                      <span>{m.label}</span>
-                      <span className="font-semibold text-white">{m.val}</span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#bfdbfe] to-white"
-                        style={{ width: `${m.val}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Cross-platform comparison strip */}
-              <div className="mt-2.5 flex items-center gap-1 font-mono text-[9px] text-white/80">
-                <span className="rounded-md bg-white/14 px-1.5 py-0.5">
-                  Coursera
-                </span>
-                <span className="rounded-md bg-white/14 px-1.5 py-0.5">
-                  Udemy
-                </span>
-                <span className="rounded-md bg-white/14 px-1.5 py-0.5">
-                  YouTube
-                </span>
-                <span className="ml-auto text-white/90">
-                  +{activePreviewSkill?.courseCount ?? 5}
-                </span>
-              </div>
-
-              {/* Footer */}
-              <div className="mt-3 flex items-center justify-between border-t border-white/14 pt-2.5 text-[11px] font-medium text-white/85 group-hover:text-white">
-                <span>Open syllabus matrix</span>
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </div>
-            </Link>
-
-            {/* Subtle detached micro-badge underneath */}
-            <div className="mt-2.5 flex justify-end">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.09] px-3 py-1 font-mono text-[9.5px] text-white/85 backdrop-blur-md">
-                <Sparkles className="h-3 w-3 text-[#bfdbfe]" strokeWidth={2} />
-                <span>Ranked by Learning Purpose</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Center Hero Content (Original clean typography & spacing) */}
-          <div className="mx-auto flex max-w-[740px] flex-col items-center">
-            <Link
-              href="/studio?tab=flow-explainer"
-              className="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3 text-[12px] font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
-            >
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#104bff]">
-                THI Skills · Live
-              </span>
-              <span className="text-white/95">
-                5-Tier Blueprints · Flow Explainer · Course Engine
-              </span>
+              Open THI Skills Studio free
               <ArrowRight
-                className="h-3.5 w-3.5 text-white/80 transition-transform group-hover:translate-x-0.5"
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                 strokeWidth={1.8}
               />
             </Link>
-
-            <h1 className="mt-7 max-w-[740px] text-[38px] font-medium leading-[0.98] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[60px] lg:text-[68px]">
-              Master any skill with phased blueprints and course clarity.
-            </h1>
-
-            <p className="mt-6 max-w-[600px] text-[15.5px] leading-[1.55] text-white/85 sm:text-[17.5px]">
-              See the entire skill architecture first, define your purpose of
-              learning, compare courses across Coursera, Udemy, YouTube &amp; OCW,
-              and follow sequenced phases backed by a grounded AI Copilot.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/studio"
-                className="group inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#104bff] shadow-sm transition hover:bg-[#e9efff] active:translate-y-[1px]"
-              >
-                Open THI Skills Studio free
-                <ArrowRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                  strokeWidth={1.8}
-                />
-              </Link>
-              <a
-                href="#roadmaps"
-                className="inline-flex h-[42px] items-center rounded-[10px] px-5 text-[14px] font-medium text-white ring-1 ring-inset ring-white/35 transition hover:bg-white/10"
-              >
-                Explore domain roadmaps
-              </a>
-            </div>
-
-            <p className="mt-4 font-mono text-[11.5px] text-white/75">
-              {dbStats.blueprints} Domain Atlases · {dbStats.phases} Sequenced
-              Phases · {dbStats.modules} Syllabus Topics · {dbStats.courses}{" "}
-              Compared Courses
-            </p>
+            <a
+              href="#roadmaps"
+              className="inline-flex h-[42px] items-center rounded-[10px] px-5 text-[14px] font-medium text-white ring-1 ring-inset ring-white/35 transition hover:bg-white/10"
+            >
+              Explore domain roadmaps
+            </a>
           </div>
+
+          <p className="mt-4 font-mono text-[11.5px] text-white/75">
+            {dbStats.blueprints} Domain Atlases · {dbStats.phases} Sequenced
+            Phases · {dbStats.modules} Syllabus Topics · {dbStats.courses}{" "}
+            Compared Courses
+          </p>
         </div>
       </section>
 
