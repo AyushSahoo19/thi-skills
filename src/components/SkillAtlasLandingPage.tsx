@@ -330,11 +330,11 @@ export function SkillAtlasLandingPage({
         </div>
       </header>
 
-      {/* 2. HERO SECTION — Full-bleed edge-to-edge Cobalt Blueprint (zero top or side white gaps) */}
-      <section className="blueprint-hero-vignette relative w-full overflow-hidden px-6 pb-[255px] pt-[108px] text-center text-white sm:pb-[295px] sm:pt-[128px]">
-        <div className="relative mx-auto max-w-[1400px]">
+      {/* 2. HERO SECTION — Full-bleed top/sides with smooth curved bottom edge */}
+      <section className="blueprint-hero-vignette relative w-full overflow-hidden rounded-b-[28px] px-6 pb-[255px] pt-[108px] text-center text-white sm:rounded-b-[36px] sm:pb-[295px] sm:pt-[128px]">
+        <div className="relative mx-auto max-w-[1220px]">
           {/* Left Compact Glass Instrument: Connected Phased Roadmap */}
-          <div className="absolute left-0 top-6 hidden w-[192px] xl:block 2xl:left-3 2xl:w-[206px]">
+          <div className="absolute left-0 top-10 hidden w-[196px] xl:block">
             <Link
               href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=visual-map`}
               className="hero-glass-card group relative block overflow-hidden rounded-[15px] p-3 text-left transition-all duration-300 hover:-translate-y-0.5"
@@ -420,7 +420,7 @@ export function SkillAtlasLandingPage({
           </div>
 
           {/* Right Compact Glass Instrument: Cross-Platform Course Verdict */}
-          <div className="absolute right-0 top-14 hidden w-[196px] xl:block 2xl:right-3 2xl:w-[210px]">
+          <div className="absolute right-0 top-16 hidden w-[200px] xl:block">
             <Link
               href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=course-engine`}
               className="hero-glass-card group relative block overflow-hidden rounded-[15px] p-3 text-left transition-all duration-300 hover:-translate-y-0.5"
@@ -494,8 +494,8 @@ export function SkillAtlasLandingPage({
             </div>
           </div>
 
-          {/* Center Hero Content (Original clean typography & spacing) */}
-          <div className="mx-auto flex max-w-[740px] flex-col items-center">
+          {/* Center Hero Content (Harmonized gutter with flanking cards) */}
+          <div className="mx-auto flex max-w-[680px] flex-col items-center">
             <Link
               href="/studio?tab=flow-explainer"
               className="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3 text-[12px] font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
@@ -512,11 +512,11 @@ export function SkillAtlasLandingPage({
               />
             </Link>
 
-            <h1 className="mt-7 max-w-[740px] text-[38px] font-medium leading-[0.98] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[60px] lg:text-[68px]">
+            <h1 className="mt-7 max-w-[670px] text-[38px] font-medium leading-[0.99] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[56px] lg:text-[64px]">
               Master any skill with phased blueprints and course clarity.
             </h1>
 
-            <p className="mt-6 max-w-[600px] text-[15.5px] leading-[1.55] text-white/85 sm:text-[17.5px]">
+            <p className="mt-6 max-w-[560px] text-[15.5px] leading-[1.55] text-white/85 sm:text-[17px]">
               See the entire skill architecture first, define your purpose of
               learning, compare courses across Coursera, Udemy, YouTube &amp; OCW,
               and follow sequenced phases backed by a grounded AI Copilot.
