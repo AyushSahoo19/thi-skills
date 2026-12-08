@@ -1,0 +1,140 @@
+// ==============================================================================
+// THI SkillAtlas — Full Phased Relational Database Schema (SQLite Local Dev)
+// For Supabase PostgreSQL production, copy prisma/schema.supabase.prisma over this file.
+// ==============================================================================
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model SkillBlueprint {
+  id                  String   @id @default(cuid())
+  slug                String   @unique
+  title               String
+  domain              String
+  subtitle            String
+  timeline            String   @default("12–16 Weeks")
+  experienceLevel     String   @default("Complete Beginner")
+  selectedPurpose     String   @default("mental-map") // mental-map | career | builder | academic | rapid
+  dailyHours          Float    @default(3)
+  isCustom            Boolean  @default(false)
+  generationMode      String   @default("CURATED") // CURATED | LLM | SYNTHESIS_ENGINE
+
+  sequenceFormula     String
+  sequenceRationale   String
+
+  // Rich structured visualization & synthesis payloads (JSON strings for SQLite portability)
+  purposeTriadsJson   String   @default("{}")
+  knowledgeMapJson    String   @default("{}")
+  progressionFlowJson String   @default("{}")
+  heatmapTopicsJson   String   @default("[]")
+  decisionMatrixJson  String   @default("[]")
+  schedule30DaysJson  String   @default("[]")
+  dailyRoutineJson    String   @default("[]")
+  guardrailsJson      String   @default("[]")
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  phases              SkillPhase[]
+  courses             CourseOption[]
+  resources           LearningResource[]
+  chatMessages        ChatMessage[]
+}
+
+model SkillPhase {
+  id               String   @id @default(cuid())
+  blueprintId      String
+  blueprint        SkillBlueprint @relation(fields: [blueprintId], references: [id], onDelete: Cascade)
+  phaseKey         String   // e.g., "phase-1"
+  orderIndex       Int
+  stageTag         String
+  title            String
+  duration         String   @default("2–3 Weeks")
+  color            String   @default("cobalt")
+  prerequisiteFrom String
+  whyNotSkip       String
+  syllabusLabel    String
+  pairedCourseJson String   @default("{}")
+  pairedBookJson   String   @default("{}")
+  pairedVisualJson String   @default("{}")
+
+  modules          SyllabusModule[]
+
+  @@unique([blueprintId, phaseKey])
+}
+
+model SyllabusModule {
+  id         String     @id @default(cuid())
+  phaseId    String
+  phase      SkillPhase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  orderIndex Int
+  code       String     // e.g., "Module 0", "Unit 2.1", "Ch 1–2"
+  title      String
+  concepts   String
+  completed  Boolean    @default(false)
+  notes      String     @default("")
+}
+
+model CourseOption {
+  id             String         @id @default(cuid())
+  blueprintId    String
+  blueprint      SkillBlueprint @relation(fields: [blueprintId], references: [id], onDelete: Cascade)
+  courseKey      String         // e.g., "cs50-ai", "ng-ml"
+  orderIndex     Int            @default(0)
+  title          String
+  shortTitle     String
+  instructor     String
+  platform       String         // Coursera | Udemy | YouTube | University / OCW | Specialized
+  platformBadge  String
+  url            String
+  style          String
+  handsOnLabel   String
+  duration       String
+  cost           String
+  bestFor        String
+  coverageScore  Int            @default(80)
+  depthScore     Int            @default(80)
+  handsOnScore   Int            @default(80)
+  visualScore    Int            @default(80)
+  purposeFitJson String         @default("{}")
+  verdictJson    String         @default("{}")
+  runnerUpNote   String         @default("")
+
+  @@unique([blueprintId, courseKey])
+}
+
+model LearningResource {
+  id           String         @id @default(cuid())
+  blueprintId  String
+  blueprint    SkillBlueprint @relation(fields: [blueprintId], references: [id], onDelete: Cascade)
+  orderIndex   Int            @default(0)
+  category     String         // course | book | article | visual | project
+  title        String
+  provider     String
+  cost         String         @default("Free")
+  phaseLabel   String         @default("Phase 01")
+  purposeFit   String         @default("Mental Map")
+  color        String         @default("cobalt")
+  monogram     String         @default("")
+  visualMotif  String         @default("")
+  description  String
+  url          String
+  chaptersJson String         @default("[]")
+}
+
+model ChatMessage {
+  id          String         @id @default(cuid())
+  blueprintId String
+  blueprint   SkillBlueprint @relation(fields: [blueprintId], references: [id], onDelete: Cascade)
+  role        String         // USER | ASSISTANT
+  content     String
+  actionsJson String         @default("{}")
+  createdAt   DateTime       @default(now())
+}
