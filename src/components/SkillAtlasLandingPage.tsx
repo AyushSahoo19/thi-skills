@@ -871,7 +871,12 @@ export function SkillAtlasLandingPage({
             return (
               <article
                 key={skill.id}
-                className="group flex flex-col justify-between rounded-[16px] border border-[#e4e4e7] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.025)] transition hover:-translate-y-0.5 hover:border-[#104bff]/40 hover:shadow-[0_12px_32px_-14px_rgba(16,75,255,0.16)]"
+                onClick={() =>
+                  router.push(
+                    `/studio?skill=${encodeURIComponent(skill.slug)}&tab=visual-map`
+                  )
+                }
+                className="group flex cursor-pointer flex-col justify-between rounded-[16px] border border-[#e4e4e7] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.025)] transition hover:-translate-y-0.5 hover:border-[#104bff]/40 hover:shadow-[0_12px_32px_-14px_rgba(16,75,255,0.16)]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -911,6 +916,7 @@ export function SkillAtlasLandingPage({
                         <Link
                           key={ph.id}
                           href={`/studio?skill=${encodeURIComponent(skill.slug)}&tab=visual-map&phase=${encodeURIComponent(ph.phaseKey)}`}
+                          onClick={(e) => e.stopPropagation()}
                           className="inline-flex items-center gap-1 rounded-md border border-[#eceef2] bg-[#fafbfc] px-2 py-0.5 text-[11px] text-[#3f3f46] transition hover:border-[#104bff]/40 hover:text-[#104bff]"
                         >
                           <span
@@ -947,7 +953,10 @@ export function SkillAtlasLandingPage({
                   )}
                 </div>
 
-                <div className="mt-4 flex items-center gap-1.5 border-t border-[#f0f0f3] pt-3.5">
+                <div
+                  className="mt-4 flex items-center gap-1.5 border-t border-[#f0f0f3] pt-3.5"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <Link
                     href={`/studio?skill=${encodeURIComponent(skill.slug)}&tab=visual-map`}
                     className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-[8px] bg-[#104bff] px-3 text-[12px] font-medium text-white transition hover:bg-[#0a3ee0]"

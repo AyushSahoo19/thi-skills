@@ -512,8 +512,9 @@ export function DomainExplorerSection({
                             return (
                               <div
                                 key={concept.id}
+                                onClick={() => toggleConceptCheck(concept.id)}
                                 className={cn(
-                                  "flex flex-col justify-between rounded-[12px] border p-3.5 transition",
+                                  "flex cursor-pointer flex-col justify-between rounded-[12px] border p-3.5 transition",
                                   isChecked
                                     ? "border-[#1f9e68]/40 bg-[#f4fbf7]"
                                     : "border-[#eceef2] bg-[#fafbfc] hover:border-[#104bff]/35 hover:bg-white"
@@ -532,9 +533,10 @@ export function DomainExplorerSection({
                                     </div>
                                     <button
                                       type="button"
-                                      onClick={() =>
-                                        toggleConceptCheck(concept.id)
-                                      }
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleConceptCheck(concept.id);
+                                      }}
                                       aria-label={`Mark ${concept.name} as understood`}
                                       className={cn(
                                         "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition",
@@ -566,9 +568,10 @@ export function DomainExplorerSection({
                                   </div>
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      onJumpToPhase(concept.phaseKey)
-                                    }
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onJumpToPhase(concept.phaseKey);
+                                    }}
                                     className="rounded-md bg-[#f1f2f5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#3f3f46] transition hover:bg-[#104bff] hover:text-white"
                                   >
                                     {concept.phaseKey.replace(
