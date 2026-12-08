@@ -144,7 +144,7 @@ export function SkillAtlasLandingPage({
   const [isGeneratingCta, setIsGeneratingCta] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 320);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -204,119 +204,29 @@ export function SkillAtlasLandingPage({
 
   return (
     <div className="min-h-screen bg-[#f7f7f8] text-[#18181b]">
-      {/* 1. FLOATING GLASS DOCK HEADER ON SCROLL */}
+      {/* 1. ADAPTIVE STICKY HEADER */}
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 px-4 transition-all duration-300",
+          "fixed inset-x-0 top-0 z-50 h-[60px] transition-all duration-200",
           scrolled
-            ? "pointer-events-auto translate-y-3 opacity-100"
-            : "pointer-events-none -translate-y-4 opacity-0"
+            ? "border-b border-[#e4e4e7] bg-[#f7f7f8]/92 backdrop-blur-md"
+            : "bg-transparent"
         )}
       >
-        <div className="mx-auto flex h-[56px] max-w-[1060px] items-center justify-between gap-4 rounded-full border border-[#e4e4e7]/90 bg-white/92 px-3.5 pl-4 shadow-[0_10px_32px_-8px_rgba(15,23,42,0.14)] backdrop-blur-xl">
-          <Link href="/" className="flex shrink-0 items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#104bff] text-white shadow-sm">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
+        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
+          <div className="flex items-center gap-8">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
+              <span
+                className={cn(
+                  "inline-flex h-7 w-7 items-center justify-center rounded-[9px] transition",
+                  scrolled
+                    ? "bg-[#104bff] text-white"
+                    : "bg-white text-[#104bff]"
+                )}
               >
-                <path
-                  d="M12 3L20.5 7.5L12 12L3.5 7.5L12 3Z"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M3.5 12L12 16.5L20.5 12"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M3.5 16.5L12 21L20.5 16.5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity="0.6"
-                />
-              </svg>
-            </span>
-            <span className="text-[14.5px] font-semibold tracking-[-0.025em] text-[#09090b]">
-              THI Skills
-            </span>
-          </Link>
-
-          <nav className="hidden items-center gap-0.5 md:flex">
-            {[
-              { href: "#dashboard-preview", label: "Dashboard" },
-              { href: "#roadmaps", label: "Roadmaps" },
-              { href: "#features", label: "Features" },
-              { href: "#pricing", label: "Pricing" },
-              { href: "#faq", label: "FAQ" },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-3 py-1.5 text-[12.5px] font-medium text-[#52525b] transition-colors hover:bg-[#f4f4f6] hover:text-[#09090b]"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            {!currentUser && (
-              <Link
-                href="/login"
-                className="hidden h-8 items-center rounded-full px-3 text-[12.5px] font-medium text-[#3f3f46] transition hover:bg-[#f4f4f6] hover:text-[#09090b] sm:inline-flex"
-              >
-                Sign In
-              </Link>
-            )}
-            <Link
-              href="/studio"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#104bff] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_2px_10px_rgba(16,75,255,0.28)] transition hover:bg-[#0a3ee0]"
-            >
-              {currentUser ? `${currentUser.displayName}'s Studio` : "Open Studio"}
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* 2. HERO SECTION — Flush at top (pt-0), subtle left/right white framing (px-3 sm:px-4) */}
-      <div className="px-3 sm:px-4">
-        <section className="blueprint-hero-vignette relative overflow-hidden rounded-b-[32px] text-white shadow-[0_24px_60px_-24px_rgba(16,75,255,0.45)]">
-          {/* Subtle architectural major grid overlay & drafting corner ticks */}
-          <div
-            aria-hidden="true"
-            className="blueprint-major-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_85%_70%_at_50%_20%,black_40%,transparent_100%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-5 top-5 hidden font-mono text-[10px] tracking-[0.2em] text-white/30 lg:block"
-          >
-            + 00.00 // BLUEPRINT.OS
-          </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-5 top-5 hidden font-mono text-[10px] tracking-[0.2em] text-white/30 lg:block"
-          >
-            GEMINI 3.5 · SUPABASE +
-          </div>
-
-          {/* INTEGRATED TOP NAVIGATION INSIDE HERO (Zero seam, zero color mismatch!) */}
-          <div className="relative z-20 mx-auto flex h-[76px] max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
-            <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-white text-[#104bff] shadow-[0_4px_14px_rgba(0,0,0,0.14)] transition-transform duration-200 group-hover:scale-105">
                 <svg
-                  width="16"
-                  height="16"
+                  width="15"
+                  height="15"
                   viewBox="0 0 24 24"
                   fill="none"
                   aria-hidden="true"
@@ -344,21 +254,20 @@ export function SkillAtlasLandingPage({
                   />
                 </svg>
               </span>
-              <div className="leading-none">
-                <div className="text-[15.5px] font-semibold tracking-[-0.025em] text-white">
-                  THI Skills
-                </div>
-                <div className="mt-0.5 hidden font-mono text-[9px] uppercase tracking-[0.16em] text-blue-100/70 sm:block">
-                  Curriculum Architecture
-                </div>
-              </div>
+              <span
+                className={cn(
+                  "text-[15px] font-semibold tracking-[-0.025em] transition-colors",
+                  scrolled ? "text-[#09090b]" : "text-white"
+                )}
+              >
+                THI Skills
+              </span>
             </Link>
 
-            {/* Centered Frosted Glass Pill Navigation */}
-            <nav className="hidden items-center gap-0.5 rounded-full border border-white/18 bg-white/[0.09] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md md:flex">
+            <nav className="hidden items-center gap-6 md:flex">
               {[
                 { href: "#dashboard-preview", label: "Dashboard" },
-                { href: "#roadmaps", label: "Roadmaps" },
+                { href: "#roadmaps", label: "Domain Roadmaps" },
                 { href: "#features", label: "Features" },
                 { href: "#pricing", label: "Pricing" },
                 { href: "#faq", label: "FAQ" },
@@ -366,185 +275,115 @@ export function SkillAtlasLandingPage({
                 <a
                   key={item.href}
                   href={item.href}
-                  className="rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+                  className={cn(
+                    "text-[13px] font-medium transition-colors",
+                    scrolled
+                      ? "text-[#5f5f68] hover:text-[#18181b]"
+                      : "text-white/80 hover:text-white"
+                  )}
                 >
                   {item.label}
                 </a>
               ))}
             </nav>
+          </div>
 
-            <div className="flex items-center gap-2">
-              {!currentUser && (
-                <Link
-                  href="/login"
-                  className="hidden h-9 items-center rounded-full border border-white/25 bg-white/[0.08] px-4 text-[12.5px] font-medium text-white backdrop-blur-sm transition hover:bg-white/16 sm:inline-flex"
-                >
-                  Sign In
-                </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/studio?tab=flow-explainer"
+              className={cn(
+                "hidden text-[13px] font-medium transition-colors sm:inline-block",
+                scrolled
+                  ? "text-[#5f5f68] hover:text-[#18181b]"
+                  : "text-white/85 hover:text-white"
               )}
+            >
+              Flow Explainer
+            </Link>
+            {!currentUser && (
               <Link
-                href="/studio"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[12.5px] font-semibold text-[#0d3de0] shadow-[0_6px_20px_-4px_rgba(9,9,11,0.28)] transition hover:-translate-y-[0.5px] hover:bg-[#eef3ff]"
+                href="/login"
+                className={cn(
+                  "hidden text-[13px] font-medium transition-colors sm:inline-block",
+                  scrolled
+                    ? "text-[#5f5f68] hover:text-[#18181b]"
+                    : "text-white/85 hover:text-white"
+                )}
               >
-                {currentUser
-                  ? `${currentUser.displayName}'s Studio`
-                  : "Open Studio"}
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.1} />
+                Sign In
               </Link>
-            </div>
+            )}
+            <Link
+              href="/studio"
+              className={cn(
+                "inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3.5 text-[13px] font-medium transition-all active:translate-y-[1px]",
+                scrolled
+                  ? "bg-[#104bff] text-white hover:bg-[#0a3ee0]"
+                  : "bg-white text-[#104bff] hover:bg-[#e9efff]"
+              )}
+            >
+              {currentUser ? `${currentUser.displayName}'s Studio` : "Open Studio"}
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* 2. HERO SECTION — Full-bleed edge-to-edge Cobalt Blueprint (zero top or side white gaps) */}
+      <section className="blueprint-hero-vignette relative w-full overflow-hidden px-6 pb-[255px] pt-[108px] text-center text-white sm:pb-[295px] sm:pt-[128px]">
+        <div className="mx-auto flex max-w-[920px] flex-col items-center">
+          <Link
+            href="/studio?tab=flow-explainer"
+            className="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3 text-[12px] font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
+          >
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#104bff]">
+              THI Skills · Live
+            </span>
+            <span className="text-white/95">
+              5-Tier Blueprints · Flow Explainer · Course Engine
+            </span>
+            <ArrowRight
+              className="h-3.5 w-3.5 text-white/80 transition-transform group-hover:translate-x-0.5"
+              strokeWidth={1.8}
+            />
+          </Link>
+
+          <h1 className="mt-7 max-w-[880px] text-[38px] font-medium leading-[0.98] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[62px] lg:text-[72px]">
+            Master any skill with phased blueprints and course clarity.
+          </h1>
+
+          <p className="mt-6 max-w-[630px] text-[15.5px] leading-[1.55] text-white/85 sm:text-[17.5px]">
+            See the entire skill architecture first, define your purpose of
+            learning, compare courses across Coursera, Udemy, YouTube &amp; OCW,
+            and follow sequenced phases backed by a grounded AI Copilot.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/studio"
+              className="group inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#104bff] shadow-sm transition hover:bg-[#e9efff] active:translate-y-[1px]"
+            >
+              Open THI Skills Studio free
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                strokeWidth={1.8}
+              />
+            </Link>
+            <a
+              href="#roadmaps"
+              className="inline-flex h-[42px] items-center rounded-[10px] px-5 text-[14px] font-medium text-white ring-1 ring-inset ring-white/35 transition hover:bg-white/10"
+            >
+              Explore domain roadmaps
+            </a>
           </div>
 
-          {/* HERO MAIN CONTENT WITH FLANKING ARCHITECTURAL TELEMETRY CARDS */}
-          <div className="relative z-10 mx-auto max-w-[1220px] px-6 pb-[250px] pt-[40px] sm:pb-[290px] sm:pt-[56px]">
-            {/* Left Floating Signature Card (Desktop XL) */}
-            <div className="pointer-events-none absolute left-6 top-[78px] hidden w-[212px] -rotate-2 rounded-[16px] border border-white/18 bg-white/[0.09] p-3.5 text-left shadow-[0_18px_40px_-14px_rgba(7,22,82,0.45)] backdrop-blur-md xl:block">
-              <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-blue-100/80">
-                <span>5-TIER STACK</span>
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-              </div>
-              <div className="mt-2.5 space-y-1.5">
-                {[
-                  { n: "V", label: "Enterprise & Agents", c: "bg-violet-300" },
-                  { n: "IV", label: "Orchestration & RAG", c: "bg-sky-300" },
-                  { n: "III", label: "Deep Learning & LLMs", c: "bg-emerald-300" },
-                  { n: "II", label: "Data & Classical AI", c: "bg-amber-300" },
-                  { n: "I", label: "Math & CS Systems", c: "bg-slate-200" },
-                ].map((tier) => (
-                  <div
-                    key={tier.n}
-                    className="flex items-center gap-2 rounded-[8px] bg-white/[0.08] px-2 py-1 text-[11px] text-white/95"
-                  >
-                    <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", tier.c)} />
-                    <span className="font-mono text-[9.5px] text-blue-100/75">
-                      {tier.n}
-                    </span>
-                    <span className="truncate font-medium">{tier.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Floating Signature Card (Desktop XL) */}
-            <div className="pointer-events-none absolute right-6 top-[88px] hidden w-[216px] rotate-2 rounded-[16px] border border-white/18 bg-white/[0.09] p-3.5 text-left shadow-[0_18px_40px_-14px_rgba(7,22,82,0.45)] backdrop-blur-md xl:block">
-              <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-blue-100/80">
-                <span>COURSE VERDICT</span>
-                <span className="rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-semibold text-white">
-                  #1 PICK
-                </span>
-              </div>
-              <div className="mt-2 text-[12.5px] font-semibold leading-snug text-white">
-                {previewTopCourse?.shortTitle ?? "CS50 AI with Python"}
-              </div>
-              <div className="mt-0.5 font-mono text-[10px] text-blue-100/75">
-                {previewTopCourse?.platform ?? "Harvard OCW"} ·{" "}
-                {previewTopCourse?.score ?? 95}/100 Fit
-              </div>
-              <div className="mt-3 space-y-1.5">
-                {[
-                  { label: "Coverage", val: previewTopCourse?.coverage ?? 94 },
-                  { label: "Depth", val: previewTopCourse?.depth ?? 91 },
-                  { label: "Hands-On", val: previewTopCourse?.handsOn ?? 95 },
-                  { label: "Visual", val: previewTopCourse?.visual ?? 93 },
-                ].map((m) => (
-                  <div key={m.label} className="space-y-0.5">
-                    <div className="flex justify-between font-mono text-[9px] text-blue-100/80">
-                      <span>{m.label}</span>
-                      <span>{m.val}%</span>
-                    </div>
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
-                      <div
-                        className="h-full rounded-full bg-white"
-                        style={{ width: `${m.val}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Center Editorial Core */}
-            <div className="mx-auto flex max-w-[760px] flex-col items-center text-center">
-              <Link
-                href="/studio?tab=flow-explainer"
-                className="group inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.12] py-1 pl-1.5 pr-3.5 text-[12px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md transition hover:bg-white/20"
-              >
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0d3de0]">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1f9e68]" />
-                  New · Flow Explainer
-                </span>
-                <span className="text-white/95">
-                  Interactive 6-Stage Skill &amp; Course Graph
-                </span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 text-white/80 transition-transform group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                />
-              </Link>
-
-              <h1 className="mt-7 max-w-[760px] text-[40px] font-semibold leading-[1.01] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[58px] lg:text-[68px]">
-                Master any skill with{" "}
-                <span className="bg-gradient-to-b from-white via-white to-[#bfd6ff] bg-clip-text text-transparent">
-                  phased blueprints
-                </span>{" "}
-                and course clarity.
-              </h1>
-
-              <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.6] text-blue-50/88 sm:text-[17px]">
-                See the entire skill architecture first, define your purpose of
-                learning, compare courses across Coursera, Udemy, YouTube &amp;
-                OCW, and follow sequenced phases backed by a grounded AI Copilot.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  href="/studio"
-                  className="group inline-flex h-[46px] items-center gap-2 rounded-full bg-white px-6 text-[14px] font-semibold text-[#0d3de0] shadow-[0_12px_28px_-6px_rgba(7,22,82,0.4)] transition hover:-translate-y-[1px] hover:bg-[#eef3ff] active:translate-y-0"
-                >
-                  Open THI Skills Studio free
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                    strokeWidth={2}
-                  />
-                </Link>
-                <a
-                  href="#roadmaps"
-                  className="inline-flex h-[46px] items-center gap-2 rounded-full border border-white/30 bg-white/[0.08] px-6 text-[14px] font-medium text-white backdrop-blur-sm transition hover:bg-white/16"
-                >
-                  Explore domain roadmaps
-                </a>
-              </div>
-
-              {/* Crisp Frosted Telemetry Strip */}
-              <div className="mt-8 inline-flex flex-wrap items-center justify-center divide-x divide-white/15 rounded-full border border-white/16 bg-white/[0.08] px-2 py-1.5 font-mono text-[11px] text-blue-50/90 backdrop-blur-md">
-                <span className="px-3">
-                  <strong className="font-semibold text-white">
-                    {dbStats.blueprints}
-                  </strong>{" "}
-                  Domain Atlases
-                </span>
-                <span className="px-3">
-                  <strong className="font-semibold text-white">
-                    {dbStats.phases}
-                  </strong>{" "}
-                  Phases
-                </span>
-                <span className="px-3">
-                  <strong className="font-semibold text-white">
-                    {dbStats.modules}
-                  </strong>{" "}
-                  Syllabus Topics
-                </span>
-                <span className="px-3">
-                  <strong className="font-semibold text-white">
-                    {dbStats.courses}
-                  </strong>{" "}
-                  Compared Courses
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+          <p className="mt-4 font-mono text-[11.5px] text-white/75">
+            {dbStats.blueprints} Domain Atlases · {dbStats.phases} Sequenced
+            Phases · {dbStats.modules} Syllabus Topics · {dbStats.courses}{" "}
+            Compared Courses
+          </p>
+        </div>
+      </section>
 
       {/* 3. OVERLAPPING INTERACTIVE DASHBOARD SHOWCASE */}
       <section
