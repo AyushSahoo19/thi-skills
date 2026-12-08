@@ -144,7 +144,7 @@ export function SkillAtlasLandingPage({
   const [isGeneratingCta, setIsGeneratingCta] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 320);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -207,107 +207,94 @@ export function SkillAtlasLandingPage({
       {/* 1. ADAPTIVE STICKY HEADER */}
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 h-[60px] transition-all duration-200",
+          "fixed inset-x-0 top-0 z-50 h-[64px] transition-all duration-200",
           scrolled
-            ? "border-b border-[#e4e4e7] bg-[#f7f7f8]/92 backdrop-blur-md"
-            : "bg-transparent"
+            ? "border-b border-[#e4e4e7] bg-white/92 shadow-[0_1px_10px_rgba(15,23,42,0.05)] backdrop-blur-md"
+            : "border-b border-white/12 bg-[#104bff]/80 backdrop-blur-md"
         )}
       >
-        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex shrink-0 items-center gap-2.5">
-              <span
-                className={cn(
-                  "inline-flex h-7 w-7 items-center justify-center rounded-[9px] transition",
-                  scrolled
-                    ? "bg-[#104bff] text-white"
-                    : "bg-white text-[#104bff]"
-                )}
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12 3L20.5 7.5L12 12L3.5 7.5L12 3Z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M3.5 12L12 16.5L20.5 12"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M3.5 16.5L12 21L20.5 16.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.6"
-                  />
-                </svg>
-              </span>
-              <span
-                className={cn(
-                  "text-[15px] font-semibold tracking-[-0.025em] transition-colors",
-                  scrolled ? "text-[#09090b]" : "text-white"
-                )}
-              >
-                THI Skills
-              </span>
-            </Link>
-
-            <nav className="hidden items-center gap-6 md:flex">
-              {[
-                { href: "#dashboard-preview", label: "Dashboard" },
-                { href: "#roadmaps", label: "Domain Roadmaps" },
-                { href: "#features", label: "Features" },
-                { href: "#pricing", label: "Pricing" },
-                { href: "#faq", label: "FAQ" },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "text-[13px] font-medium transition-colors",
-                    scrolled
-                      ? "text-[#5f5f68] hover:text-[#18181b]"
-                      : "text-white/80 hover:text-white"
-                  )}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/studio?tab=flow-explainer"
+        <div className="mx-auto grid h-full max-w-[1200px] grid-cols-[auto_1fr_auto] items-center gap-6 px-6">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+            <span
               className={cn(
-                "hidden text-[13px] font-medium transition-colors sm:inline-block",
+                "inline-flex h-8 w-8 items-center justify-center rounded-[10px] transition",
                 scrolled
-                  ? "text-[#5f5f68] hover:text-[#18181b]"
-                  : "text-white/85 hover:text-white"
+                  ? "bg-[#104bff] text-white"
+                  : "bg-white text-[#104bff] shadow-sm"
               )}
             >
-              Flow Explainer
-            </Link>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 3L20.5 7.5L12 12L3.5 7.5L12 3Z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M3.5 12L12 16.5L20.5 12"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M3.5 16.5L12 21L20.5 16.5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity="0.6"
+                />
+              </svg>
+            </span>
+            <span
+              className={cn(
+                "text-[15.5px] font-semibold tracking-[-0.025em] transition-colors",
+                scrolled ? "text-[#09090b]" : "text-white"
+              )}
+            >
+              THI Skills
+            </span>
+          </Link>
+
+          <nav className="hidden items-center justify-center gap-1 md:flex">
+            {[
+              { href: "#dashboard-preview", label: "Dashboard" },
+              { href: "#roadmaps", label: "Roadmaps" },
+              { href: "#features", label: "Features" },
+              { href: "#pricing", label: "Pricing" },
+              { href: "#faq", label: "FAQ" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors",
+                  scrolled
+                    ? "text-[#52525b] hover:bg-[#f4f4f6] hover:text-[#09090b]"
+                    : "text-white/85 hover:bg-white/12 hover:text-white"
+                )}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center justify-end gap-2.5">
             {!currentUser && (
               <Link
                 href="/login"
                 className={cn(
-                  "hidden text-[13px] font-medium transition-colors sm:inline-block",
+                  "hidden h-9 items-center rounded-[9px] px-3.5 text-[13px] font-medium transition-colors sm:inline-flex",
                   scrolled
-                    ? "text-[#5f5f68] hover:text-[#18181b]"
-                    : "text-white/85 hover:text-white"
+                    ? "text-[#3f3f46] hover:bg-[#f4f4f6] hover:text-[#09090b]"
+                    : "text-white/90 ring-1 ring-inset ring-white/25 hover:bg-white/12 hover:text-white"
                 )}
               >
                 Sign In
@@ -316,22 +303,22 @@ export function SkillAtlasLandingPage({
             <Link
               href="/studio"
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3.5 text-[13px] font-medium transition-all active:translate-y-[1px]",
+                "inline-flex h-9 items-center gap-1.5 rounded-[9px] px-4 text-[13px] font-semibold shadow-sm transition-all active:translate-y-[1px]",
                 scrolled
                   ? "bg-[#104bff] text-white hover:bg-[#0a3ee0]"
-                  : "bg-white text-[#104bff] hover:bg-[#e9efff]"
+                  : "bg-white text-[#104bff] hover:bg-[#edf2ff]"
               )}
             >
               {currentUser ? `${currentUser.displayName}'s Studio` : "Open Studio"}
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* 2. HERO SECTION */}
-      <div className="px-3 pt-3">
-        <section className="blueprint-hero-vignette relative overflow-hidden rounded-[28px] px-6 pb-[255px] pt-[108px] text-center text-white sm:pb-[295px] sm:pt-[128px]">
+      {/* 2. HERO SECTION — Flush to top edge with zero white gap */}
+      <div>
+        <section className="blueprint-hero-vignette relative overflow-hidden rounded-b-[32px] px-6 pb-[255px] pt-[112px] text-center text-white sm:pb-[295px] sm:pt-[128px]">
           <div className="mx-auto flex max-w-[920px] flex-col items-center">
             <Link
               href="/studio?tab=flow-explainer"
