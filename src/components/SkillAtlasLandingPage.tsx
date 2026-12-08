@@ -331,10 +331,10 @@ export function SkillAtlasLandingPage({
       </header>
 
       {/* 2. HERO SECTION — Full-bleed top/sides with smooth curved bottom edge */}
-      <section className="blueprint-hero-vignette relative w-full overflow-hidden rounded-b-[28px] px-6 pb-[255px] pt-[108px] text-center text-white sm:rounded-b-[36px] sm:pb-[295px] sm:pt-[128px]">
-        <div className="relative mx-auto max-w-[1220px]">
+      <section className="blueprint-hero-vignette relative w-full overflow-hidden rounded-b-[28px] px-5 pb-[255px] pt-[104px] text-center text-white sm:rounded-b-[36px] sm:px-6 sm:pb-[295px] sm:pt-[122px]">
+        <div className="mx-auto grid max-w-[1260px] grid-cols-1 items-center gap-6 xl:grid-cols-[196px_minmax(0,1fr)_200px] 2xl:gap-8">
           {/* Left Compact Glass Instrument: Connected Phased Roadmap */}
-          <div className="absolute left-0 top-10 hidden w-[196px] xl:block">
+          <div className="hidden xl:-mt-4 xl:block">
             <Link
               href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=visual-map`}
               className="hero-glass-card group relative block overflow-hidden rounded-[15px] p-3 text-left transition-all duration-300 hover:-translate-y-0.5"
@@ -419,8 +419,62 @@ export function SkillAtlasLandingPage({
             </div>
           </div>
 
+          {/* Center Hero Content — Wide, commanding focal column */}
+          <div className="mx-auto flex w-full max-w-[820px] flex-col items-center">
+            <Link
+              href="/studio?tab=flow-explainer"
+              className="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3 text-[12px] font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
+            >
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#104bff]">
+                THI Skills · Live
+              </span>
+              <span className="text-white/95">
+                5-Tier Blueprints · Flow Explainer · Course Engine
+              </span>
+              <ArrowRight
+                className="h-3.5 w-3.5 text-white/80 transition-transform group-hover:translate-x-0.5"
+                strokeWidth={1.8}
+              />
+            </Link>
+
+            <h1 className="mt-6 w-full text-[38px] font-medium leading-[0.98] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[60px] lg:text-[70px]">
+              Master any skill with phased blueprints and course clarity.
+            </h1>
+
+            <p className="mt-5 max-w-[660px] text-[15.5px] leading-[1.58] text-white/88 sm:text-[17.5px]">
+              See the entire skill architecture first, define your purpose of
+              learning, compare courses across Coursera, Udemy, YouTube &amp; OCW,
+              and follow sequenced phases backed by a grounded AI Copilot.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/studio"
+                className="group inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#104bff] shadow-sm transition hover:bg-[#e9efff] active:translate-y-[1px]"
+              >
+                Open THI Skills Studio free
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  strokeWidth={1.8}
+                />
+              </Link>
+              <a
+                href="#roadmaps"
+                className="inline-flex h-[42px] items-center rounded-[10px] px-5 text-[14px] font-medium text-white ring-1 ring-inset ring-white/35 transition hover:bg-white/10"
+              >
+                Explore domain roadmaps
+              </a>
+            </div>
+
+            <p className="mt-4 font-mono text-[11.5px] text-white/75">
+              {dbStats.blueprints} Domain Atlases · {dbStats.phases} Sequenced
+              Phases · {dbStats.modules} Syllabus Topics · {dbStats.courses}{" "}
+              Compared Courses
+            </p>
+          </div>
+
           {/* Right Compact Glass Instrument: Cross-Platform Course Verdict */}
-          <div className="absolute right-0 top-16 hidden w-[200px] xl:block">
+          <div className="hidden xl:mt-6 xl:block">
             <Link
               href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=course-engine`}
               className="hero-glass-card group relative block overflow-hidden rounded-[15px] p-3 text-left transition-all duration-300 hover:-translate-y-0.5"
@@ -492,60 +546,6 @@ export function SkillAtlasLandingPage({
                 <span>Purpose-ranked</span>
               </div>
             </div>
-          </div>
-
-          {/* Center Hero Content (Harmonized gutter with flanking cards) */}
-          <div className="mx-auto flex max-w-[680px] flex-col items-center">
-            <Link
-              href="/studio?tab=flow-explainer"
-              className="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3 text-[12px] font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20"
-            >
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#104bff]">
-                THI Skills · Live
-              </span>
-              <span className="text-white/95">
-                5-Tier Blueprints · Flow Explainer · Course Engine
-              </span>
-              <ArrowRight
-                className="h-3.5 w-3.5 text-white/80 transition-transform group-hover:translate-x-0.5"
-                strokeWidth={1.8}
-              />
-            </Link>
-
-            <h1 className="mt-7 max-w-[670px] text-[38px] font-medium leading-[0.99] tracking-[-0.045em] text-white [text-wrap:balance] sm:text-[56px] lg:text-[64px]">
-              Master any skill with phased blueprints and course clarity.
-            </h1>
-
-            <p className="mt-6 max-w-[560px] text-[15.5px] leading-[1.55] text-white/85 sm:text-[17px]">
-              See the entire skill architecture first, define your purpose of
-              learning, compare courses across Coursera, Udemy, YouTube &amp; OCW,
-              and follow sequenced phases backed by a grounded AI Copilot.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/studio"
-                className="group inline-flex h-[42px] items-center gap-2 rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#104bff] shadow-sm transition hover:bg-[#e9efff] active:translate-y-[1px]"
-              >
-                Open THI Skills Studio free
-                <ArrowRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                  strokeWidth={1.8}
-                />
-              </Link>
-              <a
-                href="#roadmaps"
-                className="inline-flex h-[42px] items-center rounded-[10px] px-5 text-[14px] font-medium text-white ring-1 ring-inset ring-white/35 transition hover:bg-white/10"
-              >
-                Explore domain roadmaps
-              </a>
-            </div>
-
-            <p className="mt-4 font-mono text-[11.5px] text-white/75">
-              {dbStats.blueprints} Domain Atlases · {dbStats.phases} Sequenced
-              Phases · {dbStats.modules} Syllabus Topics · {dbStats.courses}{" "}
-              Compared Courses
-            </p>
           </div>
         </div>
       </section>
