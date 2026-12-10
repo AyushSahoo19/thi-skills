@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -43,6 +44,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen overflow-x-hidden bg-[#eeeff1] text-[#18181b] antialiased">
         {children}
+        <Analytics />
       </body>
     </html>
   );
