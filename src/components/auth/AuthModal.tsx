@@ -118,7 +118,7 @@ export function AuthCard({
   }
 
   return (
-    <div className="relative w-full max-w-[420px] rounded-[18px] border border-[#e4e4e7] bg-white p-6 shadow-[0_20px_50px_rgba(9,9,11,0.14)]">
+    <div className="relative max-h-[92vh] w-full max-w-[420px] overflow-y-auto rounded-[18px] border border-[#e4e4e7] bg-white p-5 shadow-[0_20px_50px_rgba(9,9,11,0.14)] sm:p-6">
       {onClose && (
         <button
           type="button"

@@ -321,7 +321,7 @@ export function DomainExplorerSection({
           <div
             role="tablist"
             aria-label="Select major domain"
-            className="mt-4 flex flex-wrap items-center gap-1.5"
+            className="no-scrollbar mt-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
           >
             {explorer.domains.map((domain, idx) => {
               const selected =
@@ -342,7 +342,7 @@ export function DomainExplorerSection({
                     setActiveDomainId(domain.id);
                   }}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-[9px] border px-3 py-1.5 text-[12px] font-medium transition-all",
+                    "inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-[9px] border px-3 py-1.5 text-[12px] font-medium transition-all",
                     selected
                       ? "border-[#104bff] bg-[#104bff] text-white shadow-[0_2px_10px_rgba(16,75,255,0.25)]"
                       : "border-[#e4e4e7] bg-[#fafbfc] text-[#3f3f46] hover:border-[#104bff]/40 hover:bg-white hover:text-[#104bff]"

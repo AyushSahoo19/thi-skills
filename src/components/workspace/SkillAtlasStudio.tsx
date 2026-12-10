@@ -25,6 +25,7 @@ import {
   Sparkles,
   Trash2,
   Workflow,
+  X,
 } from "lucide-react";
 import { BrandMark, PurposeIcon } from "@/components/ui/BrandMark";
 import { AuthModal } from "@/components/auth/AuthModal";
@@ -123,6 +124,7 @@ export function SkillAtlasStudio({
     category: ResourceCategory;
   } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [skillSearch, setSkillSearch] = useState("");
   const [expandedSidebarSkillIds, setExpandedSidebarSkillIds] = useState<
     Record<string, boolean>
@@ -350,12 +352,13 @@ export function SkillAtlasStudio({
       {/* ================================================================= */}
       {/* ULTRA-CLEAN TOP STUDIO BAR                                        */}
       {/* ================================================================= */}
-      <header className="studio-panel sticky top-2 z-30 mb-2.5 flex items-center justify-between gap-3 px-3.5 py-2">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <header className="studio-panel sticky top-2 z-30 mb-2.5 flex items-center justify-between gap-2 px-2.5 py-2 sm:gap-3 sm:px-3.5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          {/* Desktop Sidebar Toggle */}
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e4e4e7] bg-white text-[#52525b] transition hover:bg-[#f4f4f6]"
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e4e4e7] bg-white text-[#52525b] transition hover:bg-[#f4f4f6] lg:inline-flex"
             title={
               sidebarOpen ? "Collapse skills sidebar" : "Expand skills sidebar"
             }
@@ -367,17 +370,28 @@ export function SkillAtlasStudio({
             )}
           </button>
 
+          {/* Mobile & Tablet Slide-Over Skills/Phases Drawer Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(true)}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e4e4e7] bg-white text-[#52525b] transition hover:bg-[#f4f4f6] lg:hidden"
+            title="Open skills & phases menu"
+            aria-label="Open skills & phases menu"
+          >
+            <PanelLeftOpen className="h-4 w-4" strokeWidth={1.7} />
+          </button>
+
           <Link
             href="/"
-            className="group flex items-center gap-2 rounded-lg pr-1 transition hover:opacity-85"
+            className="group flex min-w-0 items-center gap-2 rounded-lg pr-1 transition hover:opacity-85"
             title="Back to THI Skills Home"
           >
-            <BrandMark />
-            <div className="leading-tight">
-              <div className="text-[13.5px] font-semibold tracking-[-0.02em] text-[#09090b] group-hover:text-[#104bff]">
+            <BrandMark className="h-7 w-7 shrink-0" />
+            <div className="min-w-0 leading-tight">
+              <div className="truncate text-[13.5px] font-semibold tracking-[-0.02em] text-[#09090b] group-hover:text-[#104bff]">
                 THI Skills
               </div>
-              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#71717a]">
+              <div className="hidden truncate font-mono text-[9.5px] uppercase tracking-wider text-[#71717a] sm:block">
                 Skill &amp; Course Recommendation OS
               </div>
             </div>
@@ -392,7 +406,7 @@ export function SkillAtlasStudio({
           </Link>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("visual-map")}
@@ -417,21 +431,23 @@ export function SkillAtlasStudio({
           <button
             type="button"
             onClick={handleOpenGenerateModal}
-            className="inline-flex h-8 items-center gap-1 rounded-[9px] bg-[#104bff] px-3 text-[12px] font-medium text-white shadow-[0_1px_3px_rgba(16,75,255,0.3)] transition hover:bg-[#0a3ee0]"
+            className="inline-flex h-8 items-center gap-1 rounded-[9px] bg-[#104bff] px-2.5 text-[12px] font-medium text-white shadow-[0_1px_3px_rgba(16,75,255,0.3)] transition hover:bg-[#0a3ee0] sm:px-3"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-            <span>Map Any Skill</span>
+            <span className="sm:hidden">New</span>
+            <span className="hidden sm:inline">Map Any Skill</span>
           </button>
 
           <button
             type="button"
             onClick={() => setChatDrawerOpen((v) => !v)}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-[9px] border px-3 text-[12px] font-medium transition",
+              "inline-flex h-8 items-center gap-1.5 rounded-[9px] border px-2.5 text-[12px] font-medium transition sm:px-3",
               chatDrawerOpen
                 ? "border-[#6a4cf5] bg-[#6a4cf5] text-white"
                 : "border-[#e4e4e7] bg-white text-[#18181b] hover:border-[#6a4cf5]/50 hover:text-[#6a4cf5]"
             )}
+            aria-label="Toggle AI Copilot"
           >
             <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
             <span className="hidden sm:inline">AI Copilot</span>
@@ -767,13 +783,13 @@ export function SkillAtlasStudio({
               </div>
             </div>
           )}
-          {/* Mobile Skill Switcher */}
-          <div className="studio-panel flex items-center gap-2 p-2.5 lg:hidden">
+          {/* Mobile & Tablet Quick Skill + Drawer Trigger */}
+          <div className="studio-panel flex items-center gap-2 p-2 sm:p-2.5 lg:hidden">
             <select
               aria-label="Select skill"
               value={blueprint.id}
               onChange={(e) => selectSkill(e.target.value)}
-              className="h-9 flex-1 rounded-[9px] border border-[#e4e4e7] bg-[#f8f9fa] px-2.5 text-[12.5px] font-medium text-[#18181b]"
+              className="h-9 min-w-0 flex-1 rounded-[9px] border border-[#e4e4e7] bg-[#f8f9fa] px-2.5 text-[12.5px] font-medium text-[#18181b]"
             >
               {skills.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -781,14 +797,22 @@ export function SkillAtlasStudio({
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[9px] border border-[#e4e4e7] bg-white px-3 text-[12px] font-medium text-[#18181b] transition hover:border-[#104bff] hover:text-[#104bff]"
+            >
+              <Layers className="h-3.5 w-3.5 text-[#104bff]" strokeWidth={1.8} />
+              <span>Phases</span>
+            </button>
           </div>
 
           {/* UNIFIED MIDDLE TOP HEADER CARD: DOMAIN NAME ON TOP + SINGLE HORIZONTAL FILTER BAR BELOW */}
           <section className="studio-panel overflow-hidden">
             {/* Row 1: Domain & Skill Name at the Very Top */}
-            <div className="flex flex-col justify-between gap-3 px-5 py-4 lg:flex-row lg:items-center">
+            <div className="flex flex-col justify-between gap-3 px-3.5 py-3.5 sm:px-5 sm:py-4 lg:flex-row lg:items-center">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#104bff]">
                     {blueprint.domain}
                   </span>
@@ -808,7 +832,7 @@ export function SkillAtlasStudio({
                     </button>
                   )}
                 </div>
-                <h1 className="mt-1 text-[23px] font-semibold leading-tight tracking-[-0.03em] text-[#09090b] sm:text-[26px]">
+                <h1 className="mt-1 text-[20px] font-semibold leading-tight tracking-[-0.03em] text-[#09090b] sm:text-[25px]">
                   {blueprint.title}
                 </h1>
                 <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-[#5f5f68]">
@@ -820,16 +844,16 @@ export function SkillAtlasStudio({
                 <button
                   type="button"
                   onClick={() => setActiveTab("course-engine")}
-                  className="group flex shrink-0 items-center gap-2.5 self-start rounded-[11px] border border-[#104bff]/20 bg-[#fafcff] px-3.5 py-2 text-left transition hover:border-[#104bff] lg:self-center"
+                  className="group flex w-full shrink-0 items-center gap-2.5 self-start rounded-[11px] border border-[#104bff]/20 bg-[#fafcff] px-3 py-2 text-left transition hover:border-[#104bff] sm:w-auto sm:px-3.5 lg:self-center"
                 >
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#104bff]/[0.1] text-[#104bff]">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#104bff]/[0.1] text-[#104bff]">
                     <Award className="h-4 w-4" strokeWidth={1.8} />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#71717a]">
                       #1 Pick · {purposeMeta.shortLabel}
                     </div>
-                    <div className="text-[12.5px] font-semibold text-[#18181b] group-hover:text-[#104bff]">
+                    <div className="truncate text-[12.5px] font-semibold text-[#18181b] group-hover:text-[#104bff]">
                       {topCourse.course.shortTitle}{" "}
                       <span className="font-mono text-[#104bff]">
                         {topCourse.compositeScore}/100
@@ -841,12 +865,12 @@ export function SkillAtlasStudio({
             </div>
 
             {/* Row 2: ONE SINGLE COMPACT HORIZONTAL FILTER & NAVIGATION LINE */}
-            <div className="border-t border-[#eceef2] bg-[#fafbfc] px-4 py-2">
-              <div className="flex items-center justify-between gap-2 overflow-x-auto">
+            <div className="border-t border-[#eceef2] bg-[#fafbfc] px-3 py-2 sm:px-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 {/* Merged Primary Section Tabs */}
                 <nav
                   aria-label="Unified workspace navigation"
-                  className="flex shrink-0 items-center gap-0.5"
+                  className="no-scrollbar flex items-center gap-0.5 overflow-x-auto pb-0.5 sm:pb-0"
                 >
                   {WORKSPACE_TABS.map((tab) => {
                     const Icon = tab.icon;
@@ -857,7 +881,7 @@ export function SkillAtlasStudio({
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
                         className={cn(
-                          "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[8px] border px-2 py-1.5 text-[11.5px] font-medium transition-all",
+                          "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[8px] border px-2.5 py-1.5 text-[11.5px] font-medium transition-all sm:px-2",
                           active
                             ? "border-[#104bff]/30 bg-white font-semibold text-[#104bff] shadow-[0_1px_2px_rgba(16,75,255,0.08)]"
                             : "border-transparent text-[#52525b] hover:bg-white/70 hover:text-[#18181b]"
@@ -876,12 +900,17 @@ export function SkillAtlasStudio({
                   })}
                 </nav>
 
-                {/* Compact Inline Learning Purpose Filter (same single horizontal line!) */}
-                <div className="flex shrink-0 items-center gap-1.5 border-l border-[#e4e4e7] pl-2">
-                  <PurposeIcon
-                    icon={purposeMeta.icon}
-                    className="h-3.5 w-3.5 shrink-0 text-[#104bff]"
-                  />
+                {/* Compact Inline Learning Purpose Filter */}
+                <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#eceef2] pt-2 sm:justify-end sm:border-l sm:border-t-0 sm:border-[#e4e4e7] sm:pl-2 sm:pt-0">
+                  <div className="flex items-center gap-1.5">
+                    <PurposeIcon
+                      icon={purposeMeta.icon}
+                      className="h-3.5 w-3.5 shrink-0 text-[#104bff]"
+                    />
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717a] sm:hidden">
+                      Learning Purpose
+                    </span>
+                  </div>
                   <select
                     aria-label="Select learning purpose"
                     value={blueprint.selectedPurpose}
@@ -902,7 +931,7 @@ export function SkillAtlasStudio({
           </section>
 
           {/* MAIN CONTENT BODY CARD */}
-          <div className="studio-panel p-4 sm:p-5">
+          <div className="studio-panel p-3 sm:p-4 md:p-5">
             {isLoadingSkill ? (
               <div className="flex h-64 items-center justify-center text-[13px] text-[#71717a]">
                 Loading skill roadmap from phased database…
@@ -1004,9 +1033,172 @@ export function SkillAtlasStudio({
         </main>
       </div>
 
+      {/* MOBILE & TABLET SLIDE-OVER SKILLS & PHASES DRAWER */}
+      {mobileSidebarOpen && (
+        <div
+          className="fixed inset-0 z-50 flex bg-[#09090b]/45 backdrop-blur-[2px] lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Skills and phases navigation"
+          onClick={() => setMobileSidebarOpen(false)}
+        >
+          <div
+            className="flex h-full w-[min(320px,88vw)] flex-col justify-between bg-white p-3.5 shadow-[0_16px_48px_rgba(9,9,11,0.22)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="flex items-center justify-between border-b border-[#eceef2] pb-2.5">
+                <div>
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717a]">
+                    SKILLS &amp; PHASES
+                  </div>
+                  <div className="text-[11.5px] text-[#5f5f68]">
+                    {skills.length} skill roadmaps
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileSidebarOpen(false)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e4e4e7] text-[#52525b] hover:bg-[#f4f4f6]"
+                  aria-label="Close skills menu"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.8} />
+                </button>
+              </div>
+
+              <div className="relative my-2.5">
+                <Search
+                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8c8c96]"
+                  strokeWidth={1.7}
+                />
+                <input
+                  type="text"
+                  value={skillSearch}
+                  onChange={(e) => setSkillSearch(e.target.value)}
+                  placeholder="Filter skills or phases..."
+                  className="h-8 w-full rounded-[9px] border border-[#e6e7ec] bg-[#f8f9fb] pl-8 pr-2.5 text-[12px] text-[#18181b] placeholder:text-[#8c8c96] focus:border-[#104bff] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex-1 space-y-2 overflow-y-auto pr-0.5">
+                {filteredSidebarSkills.map((skill) => {
+                  const isActiveSkill = skill.id === blueprint.id;
+                  const livePhases = isActiveSkill
+                    ? blueprint.phases.map((p) => {
+                        const prog = progress.phaseProgress[p.id];
+                        return {
+                          id: p.id,
+                          phaseKey: p.phaseKey,
+                          title: p.title,
+                          color: p.color,
+                          done: prog?.done ?? 0,
+                          total: prog?.total ?? p.modules.length,
+                        };
+                      })
+                    : skill.phases;
+
+                  return (
+                    <div
+                      key={skill.id}
+                      className={cn(
+                        "rounded-[12px] border p-2.5",
+                        isActiveSkill
+                          ? "border-[#104bff]/35 bg-[#fafcff]"
+                          : "border-[#eceef2] bg-white"
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectSkill(skill.id);
+                          setMobileSidebarOpen(false);
+                        }}
+                        className="w-full text-left"
+                      >
+                        <div className="font-mono text-[9px] uppercase tracking-wider text-[#104bff]">
+                          {skill.domain}
+                        </div>
+                        <div className="mt-0.5 text-[12.5px] font-semibold text-[#18181b]">
+                          {skill.title}
+                        </div>
+                      </button>
+                      <div className="mt-2 space-y-0.5 border-t border-[#f0f0f3] pt-2">
+                        {livePhases.map((ph, idx) => (
+                          <button
+                            key={ph.id}
+                            type="button"
+                            onClick={() => {
+                              selectSkill(skill.id, ph.phaseKey);
+                              setMobileSidebarOpen(false);
+                            }}
+                            className="flex w-full items-center justify-between gap-2 rounded-[7px] px-2 py-1 text-left text-[11.5px] text-[#3f3f46] hover:bg-[#f1f2f5] hover:text-[#104bff]"
+                          >
+                            <span className="truncate">
+                              0{idx + 1}. {ph.title}
+                            </span>
+                            <span className="shrink-0 font-mono text-[9.5px] text-[#71717a]">
+                              {ph.done}/{ph.total}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-3 space-y-2 border-t border-[#eceef2] pt-2.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <Link
+                  href="/"
+                  onClick={() => setMobileSidebarOpen(false)}
+                  className="inline-flex items-center gap-1 font-medium text-[#52525b] hover:text-[#18181b]"
+                >
+                  <Home className="h-3.5 w-3.5" />
+                  Home Page
+                </Link>
+                <span className="font-mono text-[10px] text-[#1f9e68]">
+                  {currentUser ? "RLS SYNCED" : "GUEST"}
+                </span>
+              </div>
+              {currentUser ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileSidebarOpen(false);
+                    handleSignOut();
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-[9px] border border-[#e4e4e7] bg-[#f8f9fa] py-2 text-[12px] font-medium text-[#18181b]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign out ({currentUser.displayName})
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileSidebarOpen(false);
+                    setOpenGenAfterAuth(false);
+                    setAuthReason(
+                      "Sign in to save mastery progress, study preferences, and custom AI roadmaps permanently."
+                    );
+                    setAuthModalOpen(true);
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-[9px] bg-[#104bff] py-2 text-[12px] font-medium text-white"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Sign in to save workspace
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* SLIDE-OVER CONTEXTUAL AI COPILOT DRAWER */}
       {chatDrawerOpen && activeTab !== "ai-chat" && (
-        <div className="fixed inset-y-2.5 right-2.5 z-40 w-[calc(100vw-20px)] max-w-[440px] overflow-hidden rounded-[16px] border border-[#d4d4d8] bg-white shadow-[0_12px_40px_rgba(9,9,11,0.16)]">
+        <div className="fixed inset-2 z-40 overflow-hidden rounded-[16px] border border-[#d4d4d8] bg-white shadow-[0_12px_40px_rgba(9,9,11,0.16)] sm:inset-y-2.5 sm:left-auto sm:right-2.5 sm:w-[440px]">
           <AiCopilotPanel
             blueprint={blueprint}
             initialDraftPrompt={draftChatPrompt}

@@ -506,6 +506,10 @@ export function TransformerFlowExplainer({
       {/* ================================================================= */}
       {/* PURE WHITE TRANSFORMER-STYLE 6-STAGE INTERACTIVE FLOW STAGE       */}
       {/* ================================================================= */}
+      <div className="flex items-center justify-between rounded-[10px] border border-[#e5e7eb] bg-[#fafbfc] px-3 py-1.5 font-mono text-[10.5px] text-[#52525b] xl:hidden">
+        <span>6-Stage Interactive Flow Canvas</span>
+        <span className="font-semibold text-[#104bff]">Swipe horizontally →</span>
+      </div>
       <section className="overflow-x-auto rounded-[16px] border border-[#e5e7eb] bg-white shadow-[0_2px_14px_rgba(15,23,42,0.035)]">
         <div
           ref={stageRef}
@@ -1241,9 +1245,9 @@ export function TransformerFlowExplainer({
       {/* ================================================================= */}
       {/* FLOATING TEXTBOOK GUIDE FAB & POPOVER (TRANSFORMER EXPLAINER UI)  */}
       {/* ================================================================= */}
-      <div className="fixed bottom-5 right-5 z-30 flex flex-col items-end gap-2.5">
+      <div className="fixed bottom-3 right-3 z-30 flex flex-col items-end gap-2.5 sm:bottom-5 sm:right-5">
         {guideOpen && (
-          <div className="w-[330px] rounded-[15px] border border-[#E5E7EB] bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.16)]">
+          <div className="w-[min(330px,calc(100vw-24px))] rounded-[15px] border border-[#E5E7EB] bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.16)]">
             <div className="flex items-center justify-between">
               <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#4F46E5]">
                 Guide {guideStepIdx + 1} / {GUIDE_STEPS.length}

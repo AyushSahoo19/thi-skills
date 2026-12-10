@@ -207,3 +207,12 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(113, 113, 122, 0.42);
 }
+
+/* Smooth touch scroll strips without visual scrollbar clutter */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

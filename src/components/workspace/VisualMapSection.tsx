@@ -306,7 +306,7 @@ export function VisualMapSection({
                 <div
                   role="tablist"
                   aria-label="Select learning phase"
-                  className="mt-4 flex flex-wrap items-center gap-2"
+                  className="no-scrollbar mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
                 >
                   {blueprint.phases.map((ph, idx) => {
                     const selected = ph.phaseKey === activePhase.phaseKey;
@@ -328,7 +328,7 @@ export function VisualMapSection({
                         aria-selected={selected}
                         onClick={() => setActivePhaseKey(ph.phaseKey)}
                         className={cn(
-                          "group inline-flex items-center gap-2 rounded-[10px] border px-3 py-2 text-left transition-all",
+                          "group inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-[10px] border px-3 py-2 text-left transition-all",
                           selected
                             ? "border-[#104bff] bg-[#104bff] text-white shadow-[0_3px_12px_rgba(16,75,255,0.28)]"
                             : pProg.isComplete

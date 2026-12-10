@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -12,10 +12,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#104bff",
+};
+
 export const metadata: Metadata = {
   title: "THI Skills — Visual Skill Roadmap & Course Recommendation Platform",
   description:
     "Master any skill or career role with macro-to-micro visual blueprints, purpose-driven cross-platform course comparisons, phased topic syllabi, segregated resources, and an agentic AI learning copilot.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: "/icon.svg",
+    apple: "/apple-icon",
+  },
 };
 
 export default function RootLayout({
@@ -29,7 +41,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#eeeff1] text-[#18181b] antialiased">
+      <body className="min-h-screen overflow-x-hidden bg-[#eeeff1] text-[#18181b] antialiased">
         {children}
       </body>
     </html>

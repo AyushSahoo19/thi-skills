@@ -19,6 +19,7 @@ import {
   GraduationCap,
   Layers,
   Loader2,
+  Menu,
   MessageSquareText,
   Plus,
   Scale,
@@ -26,6 +27,7 @@ import {
   Send,
   Sparkles,
   Workflow,
+  X,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
 import {
@@ -121,6 +123,7 @@ export function SkillAtlasLandingPage({
 }: LandingPageProps) {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [previewSkillId, setPreviewSkillId] = useState<string>(
     skills[0]?.id ?? ""
@@ -289,11 +292,11 @@ export function SkillAtlasLandingPage({
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/studio?tab=flow-explainer"
               className={cn(
-                "hidden text-[13px] font-medium transition-colors sm:inline-block",
+                "hidden text-[13px] font-medium transition-colors md:inline-block",
                 scrolled
                   ? "text-[#5f5f68] hover:text-[#18181b]"
                   : "text-white/85 hover:text-white"
@@ -317,21 +320,90 @@ export function SkillAtlasLandingPage({
             <Link
               href="/studio"
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3.5 text-[13px] font-medium transition-all active:translate-y-[1px]",
+                "inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium transition-all active:translate-y-[1px] sm:px-3.5 sm:text-[13px]",
                 scrolled
                   ? "bg-[#104bff] text-white hover:bg-[#0a3ee0]"
                   : "bg-white text-[#104bff] hover:bg-[#e9efff]"
               )}
             >
-              {currentUser ? `${currentUser.displayName}'s Studio` : "Open Studio"}
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <span className="max-w-[110px] truncate sm:max-w-none">
+                {currentUser ? `${currentUser.displayName}'s Studio` : "Open Studio"}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
             </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              className={cn(
+                "inline-flex h-8 w-8 items-center justify-center rounded-[8px] transition md:hidden",
+                scrolled
+                  ? "border border-[#e4e4e7] bg-white text-[#18181b] hover:bg-[#f4f4f6]"
+                  : "border border-white/25 bg-white/10 text-white hover:bg-white/20"
+              )}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" strokeWidth={1.9} />
+              ) : (
+                <Menu className="h-4 w-4" strokeWidth={1.9} />
+              )}
+            </button>
           </div>
         </div>
+
+        {/* Mobile & Tablet Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="border-b border-[#e4e4e7] bg-white/98 px-5 py-4 shadow-[0_16px_40px_-12px_rgba(9,9,11,0.16)] backdrop-blur-xl md:hidden">
+            <nav className="grid grid-cols-2 gap-1.5">
+              {[
+                { href: "#dashboard-preview", label: "Dashboard" },
+                { href: "#roadmaps", label: "Domain Roadmaps" },
+                { href: "#features", label: "Features" },
+                { href: "#pricing", label: "Pricing" },
+                { href: "#faq", label: "FAQ" },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-[9px] px-3 py-2 text-[13px] font-medium text-[#18181b] transition hover:bg-[#f4f4f6] hover:text-[#104bff]"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <Link
+                href="/studio?tab=flow-explainer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-[9px] px-3 py-2 text-[13px] font-medium text-[#6C2BD9] transition hover:bg-[#f5f3ff]"
+              >
+                Flow Explainer
+              </Link>
+            </nav>
+            <div className="mt-3 flex items-center gap-2 border-t border-[#eceef2] pt-3">
+              {!currentUser && (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex h-9 flex-1 items-center justify-center rounded-[9px] border border-[#e4e4e7] bg-white text-[13px] font-medium text-[#18181b]"
+                >
+                  Sign In
+                </Link>
+              )}
+              <Link
+                href="/studio"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[9px] bg-[#104bff] text-[13px] font-medium text-white"
+              >
+                Open Studio
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* 2. HERO SECTION — Full-bleed top/sides with smooth curved bottom edge */}
-      <section className="blueprint-hero-vignette relative w-full overflow-hidden rounded-b-[28px] px-5 pb-[255px] pt-[104px] text-center text-white sm:rounded-b-[36px] sm:px-6 sm:pb-[295px] sm:pt-[122px]">
+      <section className="blueprint-hero-vignette relative w-full overflow-hidden rounded-b-[24px] px-4 pb-[165px] pt-[88px] text-center text-white sm:rounded-b-[32px] sm:px-6 sm:pb-[225px] sm:pt-[116px] xl:rounded-b-[36px] xl:pb-[295px] xl:pt-[122px]">
         <div className="mx-auto grid max-w-[1260px] grid-cols-1 items-center gap-6 xl:grid-cols-[196px_minmax(0,1fr)_200px] 2xl:gap-8">
           {/* Left Compact Glass Instrument: Connected Phased Roadmap */}
           <div className="hidden xl:-mt-4 xl:block">
@@ -466,11 +538,57 @@ export function SkillAtlasLandingPage({
               </a>
             </div>
 
-            <p className="mt-4 font-mono text-[11.5px] text-white/75">
+            <p className="mt-4 font-mono text-[11px] leading-relaxed text-white/75 sm:text-[11.5px]">
               {dbStats.blueprints} Domain Atlases · {dbStats.phases} Sequenced
               Phases · {dbStats.modules} Syllabus Topics · {dbStats.courses}{" "}
               Compared Courses
             </p>
+
+            {/* Mobile & Tablet Compact Frosted Preview Cards (shown below xl) */}
+            <div className="mt-6 grid w-full max-w-[540px] grid-cols-1 gap-2.5 text-left sm:grid-cols-2 xl:hidden">
+              <Link
+                href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=visual-map`}
+                className="hero-glass-card flex items-center justify-between gap-3 rounded-[14px] p-3 transition hover:-translate-y-0.5"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.13em] text-white/80">
+                    <Layers className="h-3 w-3 text-white" strokeWidth={1.9} />
+                    <span>Phased Track · {activePreviewSkill?.phaseCount ?? 6}p</span>
+                  </div>
+                  <div className="mt-1 truncate text-[12px] font-semibold text-white">
+                    {activePreviewSkill?.title ?? "AI & ML Infrastructure"}
+                  </div>
+                  <div className="mt-0.5 truncate text-[10.5px] text-blue-100/80">
+                    01 {activePreviewSkill?.phases?.[0]?.title ?? "Foundations"}
+                  </div>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-white/80" />
+              </Link>
+
+              <Link
+                href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}&tab=course-engine`}
+                className="hero-glass-card flex items-center justify-between gap-3 rounded-[14px] p-3 transition hover:-translate-y-0.5"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.13em] text-white/80">
+                    <Scale className="h-3 w-3 text-white" strokeWidth={1.9} />
+                    <span>#1 Best Pick</span>
+                  </div>
+                  <div className="mt-1 truncate text-[12px] font-semibold text-white">
+                    {previewTopCourse?.shortTitle ?? "CS50 AI with Python"}
+                  </div>
+                  <div className="mt-0.5 truncate font-mono text-[10px] text-blue-100/80">
+                    {previewTopCourse?.platform ?? "Harvard OCW"}
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col items-center justify-center rounded-[9px] bg-white px-2 py-1 text-[#0d3de0]">
+                  <span className="font-mono text-[12.5px] font-bold leading-none">
+                    {previewTopCourse?.score ?? 95}
+                  </span>
+                  <span className="font-mono text-[7px] font-semibold">FIT</span>
+                </div>
+              </Link>
+            </div>
           </div>
 
           {/* Right Compact Glass Instrument: Cross-Platform Course Verdict */}
@@ -553,26 +671,27 @@ export function SkillAtlasLandingPage({
       {/* 3. OVERLAPPING INTERACTIVE DASHBOARD SHOWCASE */}
       <section
         id="dashboard-preview"
-        className="relative z-10 mx-auto -mt-[205px] max-w-[1200px] px-6 sm:-mt-[245px]"
+        className="relative z-10 mx-auto -mt-[125px] max-w-[1200px] px-3 sm:-mt-[180px] sm:px-6 xl:-mt-[245px]"
       >
-        <div className="rounded-[26px] bg-white p-1.5 shadow-[0_0_0_1px_#d4d4d8,0_2px_6px_-2px_rgba(0,0,0,0.10),0_60px_140px_-50px_rgba(0,0,0,0.16)]">
-          <div className="overflow-hidden rounded-[22px] bg-[#eeeff1]">
-            <div className="flex items-center justify-between border-b border-[#e4e4e7] bg-white/95 px-4 py-2.5">
-              <div className="flex items-center gap-1.5">
+        <div className="rounded-[20px] bg-white p-1 shadow-[0_0_0_1px_#d4d4d8,0_2px_6px_-2px_rgba(0,0,0,0.10),0_60px_140px_-50px_rgba(0,0,0,0.16)] sm:rounded-[26px] sm:p-1.5">
+          <div className="overflow-hidden rounded-[16px] bg-[#eeeff1] sm:rounded-[22px]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#e4e4e7] bg-white/95 px-3 py-2 sm:px-4 sm:py-2.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#e4e4e7]" />
               </div>
 
-              <div className="rounded-full bg-[#f2f2f4] px-4 py-1 font-mono text-[11px] text-[#5f5f68]">
+              <div className="hidden max-w-[320px] truncate rounded-full bg-[#f2f2f4] px-3.5 py-1 font-mono text-[11px] text-[#5f5f68] sm:block md:max-w-none">
                 thi.skills/studio?skill={activePreviewSkill?.slug ?? "ai-ml"}
               </div>
 
               <Link
                 href={`/studio?skill=${encodeURIComponent(activePreviewSkill?.slug ?? "")}`}
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-[#104bff] hover:text-[#0a3ee0]"
+                className="inline-flex shrink-0 items-center gap-1 text-[11.5px] font-medium text-[#104bff] hover:text-[#0a3ee0] sm:text-[12px]"
               >
-                Launch full dashboard
+                <span>Launch</span>
+                <span className="hidden sm:inline">full dashboard</span>
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
               </Link>
             </div>
@@ -640,9 +759,9 @@ export function SkillAtlasLandingPage({
               </div>
 
               {/* Center Pane */}
-              <div className="studio-panel flex flex-col p-4 lg:col-span-6">
+              <div className="studio-panel flex flex-col p-3.5 sm:p-4 lg:col-span-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eceef2] pb-3">
-                  <div className="inline-flex rounded-[9px] bg-[#f2f2f4] p-0.5">
+                  <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-[9px] bg-[#f2f2f4] p-0.5">
                     {(
                       [
                         { id: "BLUEPRINT", label: "Visual Blueprint" },
@@ -867,7 +986,7 @@ export function SkillAtlasLandingPage({
                           </div>
                         </div>
 
-                        <div className="mt-3 grid grid-cols-4 gap-2">
+                        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                           {[
                             { l: "Coverage", v: previewTopCourse.coverage, c: "#104bff" },
                             { l: "Depth", v: previewTopCourse.depth, c: "#6a4cf5" },

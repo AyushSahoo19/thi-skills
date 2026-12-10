@@ -87,7 +87,7 @@ export function GenerateSkillModal({
       aria-modal="true"
       aria-labelledby="gen-skill-title"
     >
-      <div className="studio-panel w-full max-w-[560px] overflow-hidden">
+      <div className="studio-panel max-h-[92vh] w-full max-w-[560px] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 border-b border-[#eceef2] px-6 py-4">
           <div>
             <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#104bff]">
