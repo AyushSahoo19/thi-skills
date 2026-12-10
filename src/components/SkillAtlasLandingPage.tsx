@@ -140,7 +140,6 @@ export function SkillAtlasLandingPage({
     null
   );
 
-  const [billing, setBilling] = useState<"MONTHLY" | "YEARLY">("YEARLY");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const [ctaSkill, setCtaSkill] = useState("Rust Systems Engineering");
@@ -1579,196 +1578,362 @@ export function SkillAtlasLandingPage({
         </div>
       </section>
 
-      {/* 6. PRICING SECTION */}
-      <section id="pricing" className="bg-[#eeeff1] py-24">
-        <div className="mx-auto max-w-[1200px] px-6">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <div>
+      {/* 6. PRICING SECTION — Student-Friendly Indian INR Standards */}
+      <section id="pricing" className="bg-[#eeeff1] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+            <div className="max-w-[680px]">
               <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#104bff]">
-                SIMPLE TRANSPARENT PRICING
+                STUDENT-FRIENDLY INDIAN PRICING · INR (₹)
               </span>
-              <h2 className="mt-2 text-[30px] font-medium leading-[1.05] tracking-[-0.035em] text-[#18181b] sm:text-[44px]">
-                Start learning free. Scale as you master.
+              <h2 className="mt-2 text-[28px] font-medium leading-[1.06] tracking-[-0.035em] text-[#18181b] sm:text-[42px]">
+                Almost everything free. Affordable plans built for India.
               </h2>
-              <p className="mt-2.5 text-[15.5px] text-[#5f5f68]">
-                Full Studio workspace free to explore locally. Upgrade for live
-                cloud LLM synthesis and collaborative team roadmaps.
+              <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#5f5f68] sm:text-[15.5px]">
+                Get full access to visual blueprints, course comparisons, and up
+                to 10 AI skill maps for ₹0. Upgrade only when you want higher AI
+                quotas, unlimited tutoring, and our upcoming Career, Resume &amp;
+                Live Startup/Agency Hiring Ecosystem.
               </p>
             </div>
 
-            <div className="inline-flex self-start rounded-[10px] bg-white p-1 ring-1 ring-[#e4e4e7]">
-              <button
-                type="button"
-                onClick={() => setBilling("MONTHLY")}
-                className={cn(
-                  "rounded-[7px] px-3.5 py-1.5 text-[13px] font-medium transition",
-                  billing === "MONTHLY"
-                    ? "bg-[#18181b] text-white"
-                    : "text-[#5f5f68] hover:text-[#18181b]"
-                )}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                onClick={() => setBilling("YEARLY")}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-[7px] px-3.5 py-1.5 text-[13px] font-medium transition",
-                  billing === "YEARLY"
-                    ? "bg-[#18181b] text-white"
-                    : "text-[#5f5f68] hover:text-[#18181b]"
-                )}
-              >
-                Yearly
-                <span className="rounded-full bg-[#1f9e68]/15 px-2 py-0.5 text-[10.5px] font-medium text-[#16794a]">
-                  2 months free
-                </span>
-              </button>
+            <div className="inline-flex flex-wrap items-center gap-2 self-start rounded-[12px] border border-[#e4e4e7] bg-white px-3.5 py-2 text-[12px] text-[#3f3f46] lg:self-end">
+              <span className="h-2 w-2 rounded-full bg-[#1f9e68]" />
+              <span className="font-medium text-[#18181b]">
+                Built for Indian Students &amp; Builders
+              </span>
+              <span className="text-[#d4d4d8]">·</span>
+              <span className="font-mono text-[11px] text-[#71717a]">
+                UPI · RuPay · Cards
+              </span>
             </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="flex flex-col rounded-[16px] bg-white p-7 ring-1 ring-inset ring-[#e4e4e7]">
-              <div className="text-[15px] font-semibold text-[#18181b]">
-                Learner
+          {/* 3-TIER PRICING CARDS: FREE | MONTHLY PAID | YEARLY CAREER PASS */}
+          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {/* TIER 1: FREE STARTER */}
+            <div className="flex flex-col rounded-[18px] bg-white p-6 ring-1 ring-inset ring-[#e4e4e7] sm:p-7">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[16px] font-semibold text-[#18181b]">
+                  Free Starter
+                </span>
+                <span className="rounded-full bg-[#f4f4f6] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#52525b]">
+                  FREE FOREVER
+                </span>
               </div>
-              <p className="mt-1 text-[13px] text-[#5f5f68]">
-                For self-learners mapping skills and comparing top courses.
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#5f5f68]">
+                Almost the entire THI Skills learning OS free — built so every
+                student can start with zero barrier.
               </p>
-              <div className="mt-6 flex items-baseline gap-1 font-medium tracking-[-0.04em] text-[#18181b] tabular-nums">
-                <span className="text-[44px] leading-none">$0</span>
-                <span className="text-[14px] font-normal text-[#71717a]">
+
+              <div className="mt-5 flex items-baseline gap-1.5 font-medium tracking-[-0.04em] text-[#18181b] tabular-nums">
+                <span className="text-[42px] leading-none">₹0</span>
+                <span className="text-[13.5px] font-normal text-[#71717a]">
                   / forever
                 </span>
               </div>
-              <ul className="mt-6 flex-1 space-y-2.5 text-[13.5px] text-[#3f3f46]">
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  All 5 curated flagship Domain Roadmaps
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  5-Tier Visual Blueprint &amp; Flow Explainer
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Cross-Platform Course Engine &amp; Heatmap
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Local Domain Synthesis Engine + SQLite DB
-                </li>
-              </ul>
+
+              <div className="mt-4 rounded-[10px] border border-[#eceef2] bg-[#f8f9fb] px-3 py-2 font-mono text-[11px] font-semibold text-[#18181b]">
+                Up to 10 AI Skill Map Generations
+              </div>
+
+              <div className="mt-5 flex-1 space-y-4">
+                <div>
+                  <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#71717a]">
+                    Core Platform Included Free
+                  </div>
+                  <ul className="mt-2.5 space-y-2 text-[13px] text-[#3f3f46]">
+                    {[
+                      "Up to 10 custom AI skill map generations",
+                      "All 5 curated flagship Domain Roadmaps & 5-Tier Visual Blueprints",
+                      "Interactive 6-Stage Flow Explainer & searchable Domain Explorer",
+                      "Cross-Platform Course Engine (Coursera, Udemy, YouTube, OCW) & Coverage Heatmap",
+                      "Segregated Books (with chapters), Articles, Visualizers & Projects",
+                      "30-Day Launch Schedule, Daily Routine & Sequence Guardrails",
+                      "Cloud Supabase Postgres Workspace & personal mastery tracking",
+                      "Starter Gemini 3.5 AI Copilot Tutor conversations",
+                    ].map((feat) => (
+                      <li key={feat} className="flex items-start gap-2">
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#104bff]"
+                          strokeWidth={1.9}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="border-t border-[#f0f0f3] pt-3.5">
+                  <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#6a4cf5]">
+                    Upcoming Free Workspace Perks
+                  </div>
+                  <ul className="mt-2 space-y-2 text-[12.5px] text-[#52525b]">
+                    {[
+                      "Basic Project Showcase & shareable THI Skills profile",
+                      "Domain-wise skill trend overview & starter resume template",
+                    ].map((feat) => (
+                      <li key={feat} className="flex items-start gap-2">
+                        <Sparkles
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6a4cf5]"
+                          strokeWidth={1.8}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
               <Link
                 href="/studio"
-                className="mt-8 inline-flex h-[42px] items-center justify-center rounded-[10px] border border-[#e4e4e7] bg-white text-[14px] font-medium text-[#18181b] transition hover:bg-[#f2f2f4]"
+                className="mt-7 inline-flex h-[42px] items-center justify-center rounded-[10px] border border-[#e4e4e7] bg-white text-[13.5px] font-semibold text-[#18181b] transition hover:border-[#104bff] hover:text-[#104bff]"
               >
-                Open Studio free
+                Start Free — ₹0
               </Link>
             </div>
 
-            <div className="flex flex-col rounded-[16px] bg-[#f7f7f8] p-7 shadow-[0_30px_80px_-40px_rgba(16,75,255,0.25)] ring-1 ring-inset ring-[#104bff]/40">
-              <div className="flex items-center justify-between">
-                <span className="text-[15px] font-semibold text-[#18181b]">
-                  Mastery Pro
+            {/* TIER 2: PRO MONTHLY (PAID) */}
+            <div className="flex flex-col rounded-[18px] bg-white p-6 ring-1 ring-inset ring-[#104bff]/35 shadow-[0_18px_50px_-30px_rgba(16,75,255,0.2)] sm:p-7">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[16px] font-semibold text-[#18181b]">
+                  Pro Monthly
                 </span>
-                <span className="rounded-full bg-[#104bff] px-2.5 py-0.5 text-[11px] font-medium text-white">
-                  Recommended
+                <span className="rounded-full bg-[#104bff]/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#104bff]">
+                  POPULAR
                 </span>
               </div>
-              <p className="mt-1 text-[13px] text-[#5f5f68]">
-                For ambitious learners &amp; engineers mastering multiple career
-                tracks.
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#5f5f68]">
+                For serious students, job seekers &amp; builders mastering
+                multiple domains and preparing to get hired.
               </p>
-              <div className="mt-6 flex items-baseline gap-1 font-medium tracking-[-0.04em] text-[#18181b] tabular-nums">
-                <span className="text-[44px] leading-none">
-                  {billing === "YEARLY" ? "$15" : "$19"}
-                </span>
-                <span className="text-[14px] font-normal text-[#71717a]">
+
+              <div className="mt-5 flex items-baseline gap-1.5 font-medium tracking-[-0.04em] text-[#18181b] tabular-nums">
+                <span className="text-[42px] leading-none">₹299</span>
+                <span className="text-[13.5px] font-normal text-[#71717a]">
                   / month
                 </span>
               </div>
-              <ul className="mt-6 flex-1 space-y-2.5 text-[13.5px] text-[#18181b]">
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Unlimited AI-generated Custom Skill Atlases
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Live Gemini 3.5 Flash &amp; GPT-4o deep synthesis
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Grounded AI Copilot with database tool actions
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Cloud Supabase PostgreSQL progress sync
-                </li>
-              </ul>
+              <div className="mt-1 font-mono text-[10.5px] text-[#16794a]">
+                Less than ₹10/day · Cancel anytime
+              </div>
+
+              <div className="mt-3.5 rounded-[10px] border border-[#104bff]/20 bg-[#f5f8ff] px-3 py-2 font-mono text-[11px] font-semibold text-[#104bff]">
+                Up to 100 AI Skill Map Generations / month
+              </div>
+
+              <div className="mt-5 flex-1 space-y-4">
+                <div>
+                  <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#71717a]">
+                    Everything in Free, Plus
+                  </div>
+                  <ul className="mt-2.5 space-y-2 text-[13px] text-[#18181b]">
+                    {[
+                      "Up to 100 custom AI skill map generations every month",
+                      "Extended Gemini 3.5 AI Copilot tutoring & DB tool actions",
+                      "Multi-domain project & study workspace management",
+                      "Deep syllabus gap audits & custom course pairing",
+                    ].map((feat) => (
+                      <li key={feat} className="flex items-start gap-2">
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#104bff]"
+                          strokeWidth={1.9}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="border-t border-[#eceef2] pt-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#6a4cf5]">
+                      Upcoming Career &amp; Market Suite
+                    </span>
+                    <span className="rounded bg-[#6a4cf5]/10 px-1.5 py-0.5 font-mono text-[8.5px] font-semibold text-[#6a4cf5]">
+                      INCLUDED SOON
+                    </span>
+                  </div>
+                  <ul className="mt-2 space-y-2 text-[12.5px] text-[#3f3f46]">
+                    {[
+                      "Real-time Job Trends & domain-wise skill demand analysis",
+                      "Auto-filtered jobs ranked by trends, salary bands & your skill fit",
+                      "AI Resume Builder auto-synced from mastered phases & projects",
+                      "Live Agency, Brand & Startup listings to explore and apply",
+                    ].map((feat) => (
+                      <li key={feat} className="flex items-start gap-2">
+                        <Sparkles
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6a4cf5]"
+                          strokeWidth={1.8}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
               <Link
-                href="/studio"
-                className="mt-8 inline-flex h-[42px] items-center justify-center rounded-[10px] bg-[#104bff] text-[14px] font-medium text-white transition hover:bg-[#0a3ee0]"
+                href="/login"
+                className="mt-7 inline-flex h-[42px] items-center justify-center rounded-[10px] bg-[#18181b] text-[13.5px] font-semibold text-white transition hover:bg-[#104bff]"
               >
-                Start learning free
+                Choose Pro Monthly — ₹299/mo
               </Link>
             </div>
 
-            <div className="flex flex-col rounded-[16px] bg-white p-7 ring-1 ring-inset ring-[#e4e4e7]">
-              <div className="text-[15px] font-semibold text-[#18181b]">
-                Teams &amp; Cohorts
+            {/* TIER 3: YEARLY CAREER PASS (BEST VALUE) */}
+            <div className="relative flex flex-col rounded-[18px] bg-[#fafcff] p-6 shadow-[0_30px_80px_-36px_rgba(16,75,255,0.32)] ring-2 ring-inset ring-[#104bff] sm:p-7">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[16px] font-semibold text-[#09090b]">
+                  Yearly Career Pass
+                </span>
+                <span className="rounded-full bg-[#104bff] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                  BEST VALUE · SAVE 30%
+                </span>
               </div>
-              <p className="mt-1 text-[13px] text-[#5f5f68]">
-                For engineering orgs, bootcamps, and learning cohorts.
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#52525b]">
+                Unlimited learning, AI coaching, portfolio showcase &amp; direct
+                hiring channels to startups, brands &amp; agencies.
               </p>
-              <div className="mt-6 flex items-baseline gap-1 font-medium tracking-[-0.04em] text-[#18181b] tabular-nums">
-                <span className="text-[44px] leading-none">
-                  {billing === "YEARLY" ? "$39" : "$49"}
+
+              <div className="mt-5 flex items-baseline gap-2 font-medium tracking-[-0.04em] text-[#09090b] tabular-nums">
+                <span className="text-[42px] leading-none">₹2,499</span>
+                <span className="text-[13.5px] font-normal text-[#71717a]">
+                  / year
                 </span>
-                <span className="text-[14px] font-normal text-[#71717a]">
-                  / month
+                <span className="ml-auto rounded-full bg-[#1f9e68]/15 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#16794a]">
+                  ₹208/mo
                 </span>
               </div>
-              <ul className="mt-6 flex-1 space-y-2.5 text-[13.5px] text-[#3f3f46]">
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Shared company skill ladders &amp; onboarding phases
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Custom course curation &amp; internal resource links
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#104bff]" strokeWidth={1.8} />
-                  Cohort mastery analytics &amp; dedicated Postgres
-                </li>
-              </ul>
+              <div className="mt-1 font-mono text-[10.5px] text-[#52525b]">
+                Save ₹1,089 vs monthly · Locked early-adopter rate
+              </div>
+
+              <div className="mt-3.5 rounded-[10px] bg-[#104bff] px-3 py-2 font-mono text-[11px] font-semibold text-white shadow-sm">
+                Unlimited Skill Maps &amp; Unlimited AI Conversations
+              </div>
+
+              <div className="mt-5 flex-1 space-y-4">
+                <div>
+                  <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#104bff]">
+                    Everything in Pro Monthly, Plus
+                  </div>
+                  <ul className="mt-2.5 space-y-2 text-[13px] text-[#18181b]">
+                    {[
+                      "Unlimited AI skill map generations across any career or niche",
+                      "Unlimited Gemini 3.5 AI Copilot conversations & personalized mentoring",
+                      "Full Workspace Project Manager to organize builds, repos & case studies",
+                    ].map((feat) => (
+                      <li key={feat} className="flex items-start gap-2">
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#104bff]"
+                          strokeWidth={2}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="border-t border-[#104bff]/15 pt-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#104bff]">
+                      Priority Career &amp; Direct Hiring Access
+                    </span>
+                    <span className="rounded bg-[#104bff]/10 px-1.5 py-0.5 font-mono text-[8.5px] font-semibold text-[#104bff]">
+                      EARLY ACCESS
+                    </span>
+                  </div>
+                  <ul className="mt-2 space-y-2 text-[12.5px] text-[#18181b]">
+                    {[
+                      "Direct Apply Channels: showcase your THI Skills projects & apply directly to companies, startups, brands & agencies",
+                      "Real-time Agency, Brand & Startup database with live hiring & compensation trends",
+                      "Domain-wise Organization Mapping: see exact skills hired by top organizations",
+                      "Auto-Bridge Engine: filter high-salary trend jobs → generate missing skill roadmap → build resume → apply directly",
+                      "Priority placement alerts & verified proof-of-work portfolio badge",
+                    ].map((feat) => (
+                      <li key={feat} className="flex items-start gap-2">
+                        <Sparkles
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#104bff]"
+                          strokeWidth={1.9}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
               <Link
-                href="/studio"
-                className="mt-8 inline-flex h-[42px] items-center justify-center rounded-[10px] border border-[#e4e4e7] bg-white text-[14px] font-medium text-[#18181b] transition hover:bg-[#f2f2f4]"
+                href="/login"
+                className="mt-7 inline-flex h-[42px] items-center justify-center gap-1.5 rounded-[10px] bg-[#104bff] text-[13.5px] font-semibold text-white shadow-[0_8px_24px_-8px_rgba(16,75,255,0.55)] transition hover:bg-[#0a3ee0]"
               >
-                Launch workspace
+                Get Yearly Career Pass — ₹2,499/yr
+                <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </Link>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-[16px] bg-white px-7 py-5 ring-1 ring-inset ring-[#e4e4e7] sm:flex-row sm:items-center">
-            <div>
-              <div className="text-[15px] font-medium text-[#18181b]">
-                Bring your own Gemini / OpenAI key &amp; Supabase PostgreSQL
+          {/* UPCOMING CAREER & HIRING ECOSYSTEM ROADMAP STRIP */}
+          <div className="mt-6 rounded-[18px] border border-[#e4e4e7] bg-white p-5 sm:p-6">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6a4cf5]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  UPCOMING ON THE THI SKILLS ROADMAP · LEARN → BUILD → GET HIRED
+                </div>
+                <h3 className="mt-1 text-[17px] font-semibold tracking-[-0.02em] text-[#09090b]">
+                  From learning any skill to applying directly with verified work
+                </h3>
               </div>
-              <p className="mt-0.5 text-[13px] text-[#5f5f68]">
-                Full ownership of your phased syllabus database, course scores,
-                and AI Copilot history — zero vendor lock-in.
-              </p>
+              <Link
+                href="/studio?tab=architecture"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-[8px] border border-[#e4e4e7] px-3 text-[12px] font-medium text-[#18181b] transition hover:border-[#104bff] hover:text-[#104bff] sm:self-center"
+              >
+                Inspect Live System
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+              </Link>
             </div>
-            <Link
-              href="/studio?tab=architecture"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] border border-[#e4e4e7] px-4 text-[13px] font-medium text-[#18181b] hover:bg-[#f2f2f4]"
-            >
-              Inspect Architecture &amp; DB
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </Link>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  tag: "MARKET RADAR",
+                  title: "Job Trends & Domain Org Maps",
+                  desc: "Auto-filter live job openings by domain, trending skills & salary bands, then map the exact missing skills to learn.",
+                },
+                {
+                  tag: "PORTFOLIO WORKSPACE",
+                  title: "Project Manager & Proof-of-Work",
+                  desc: "Manage projects, deliverables, and mastered phases inside one workspace designed to showcase your real output.",
+                },
+                {
+                  tag: "AI RESUME STUDIO",
+                  title: "ATS Resume Builder",
+                  desc: "Generate role-tailored resumes automatically grounded in the skills, syllabi, and projects you completed on THI Skills.",
+                },
+                {
+                  tag: "DIRECT CHANNELS",
+                  title: "Startups, Agencies & Brands",
+                  desc: "Real-time listings of verified agencies, brands, startups, and companies where you can apply directly with your workspace.",
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="rounded-[12px] border border-[#eceef2] bg-[#fafbfc] p-3.5"
+                >
+                  <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#104bff]">
+                    {item.tag}
+                  </div>
+                  <div className="mt-1 text-[13.5px] font-semibold text-[#18181b]">
+                    {item.title}
+                  </div>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#5f5f68]">
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
