@@ -15,7 +15,7 @@
 | Phase | Focus Area | Status | Completion |
 | :--- | :--- | :--- | :--- |
 | **Foundation (MVP)** | Core Platform, Visual Blueprints, Supabase DB/Auth, Custom Domain & Analytics | **Completed** | `100%` |
-| **Phase A** | Monetization (Razorpay), Legal Compliance, Custom SMTP, Google OAuth, WAF & SEO | **Code Complete · Keys/Dashboard Config Pending** | `80%` |
+| **Phase A** | Monetization (Razorpay), Legal Compliance, Custom SMTP, Google OAuth, WAF & SEO | **90% Live · Test Billing Active** | `90%` |
 | **Phase B** | Personal Learner Dashboard, Project Workspace & Public Proof-of-Work Portfolio | **Planned** | `0%` |
 | **Phase C** | Job Trend Intelligence, Domain Skill Analyzer & AI ATS Resume Builder | **Planned** | `0%` |
 | **Phase D** | Real-Time Startups, Agencies & Brands Directory + Direct One-Click Apply | **Planned** | `0%` |
@@ -70,7 +70,7 @@
   - [x] Built `POST /api/payments/webhook` (`payment.captured`, `order.paid`, `payment.failed` source-of-truth handler)
   - [x] Built `GET /api/billing/status`, connected Pricing CTA buttons on `/` to Razorpay Checkout, and added live Plan/Quota badge + Billing modal in `/studio`
   - [x] Added `SUPABASE_SERVICE_ROLE_KEY` & `RAZORPAY_WEBHOOK_SECRET` in Vercel — **verified live (`200 {"received":true}` on `https://thi-skills.com/api/payments/webhook`)**
-  - [ ] Run `supabase/migrations/20261211_add_billing_subscriptions_and_quotas.sql` once in Supabase SQL Editor (if not already run)
+  - [x] Executed `supabase/migrations/20261211_add_billing_subscriptions_and_quotas.sql` in Supabase (`user_subscriptions`, `payment_orders`, `usage_quotas` live with RLS)
   - [x] Signed up on Razorpay & configured Test Mode keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`) in Vercel — **verified live on `https://thi-skills.com` (`razorpayMode: "test"`)**
   - [ ] Complete Razorpay KYC & swap Test keys to `rzp_live_...` keys in Vercel
 - [x] **Server-Side Plan Quota Enforcement:**
