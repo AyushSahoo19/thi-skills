@@ -82,8 +82,8 @@
 
 ### P1 — High-Impact Growth, Security & Reliability
 - [ ] **Google OAuth ("Continue with Google"):**
-  - [x] Wired `"Continue with Google"` button & PKCE callback flow in `AuthModal` and `/login`
-  - [ ] Enable Google provider in Supabase Auth Dashboard with Google Cloud OAuth Client ID & Secret
+  - [x] Wired `"Continue with Google"` button, PKCE `/auth/callback` (`x-forwarded-host`), `/?code=` middleware fallback & Google `full_name` mapping (`af9552b`)
+  - [ ] Toggle Google ON in Supabase Auth Providers with Google Cloud OAuth Client ID & Secret
 - [ ] **Vercel Firewall / WAF Rules:** Configure edge rate-limiting rules in Vercel Dashboard (`thi-skills -> Firewall`) for `/api/skills`, `/api/skills/generate`, and `/api/chat`
 - [x] **SEO & Social Share Previews:**
   - [x] Added `src/app/sitemap.ts` and `src/app/robots.ts`
