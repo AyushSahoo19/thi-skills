@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronRight,
   Cpu,
+  Crown,
   Home,
   Layers,
   LogIn,
@@ -29,8 +30,10 @@ import {
 } from "lucide-react";
 import { BrandMark, PurposeIcon } from "@/components/ui/BrandMark";
 import { AuthModal } from "@/components/auth/AuthModal";
+import { BillingModal } from "@/components/billing/BillingModal";
 import { createClient } from "@/lib/supabase/client";
 import type { AuthenticatedUserSummary } from "@/lib/supabase/server";
+import type { BillingSummaryDTO } from "@/lib/billing";
 import { VisualMapSection } from "@/components/workspace/VisualMapSection";
 import { TransformerFlowExplainer } from "@/components/workspace/TransformerFlowExplainer";
 import { CourseCompareSection } from "@/components/workspace/CourseCompareSection";
@@ -88,6 +91,8 @@ export function SkillAtlasStudio({
   initialTab = "visual-map",
   initialPhaseKey = null,
   initialUser = null,
+  initialBilling = null,
+  initialOpenBilling = false,
 }: {
   initialBlueprint: SkillBlueprintDTO;
   initialSkills: SkillSummaryDTO[];
@@ -95,10 +100,18 @@ export function SkillAtlasStudio({
   initialTab?: WorkspaceTab;
   initialPhaseKey?: string | null;
   initialUser?: AuthenticatedUserSummary | null;
+  initialBilling?: BillingSummaryDTO | null;
+  initialOpenBilling?: boolean;
 }) {
   const router = useRouter();
   const [currentUser, setCurrentUser] =
     useState<AuthenticatedUserSummary | null>(initialUser);
+  const [billing, setBilling] = useState<BillingSummaryDTO | null>(
+    initialBilling
+  );
+  const [billingModalOpen, setBillingModalOpen] = useState<boolean>(
+    Boolean(initialOpenBilling && initialUser)
+  );
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authReason, setAuthReason] = useState<string | null>(null);
   const [openGenAfterAuth, setOpenGenAfterAuth] = useState(false);
@@ -171,6 +184,9 @@ export function SkillAtlasStudio({
       if (data.user !== undefined) {
         setCurrentUser(data.user);
       }
+      if (data.billing !== undefined) {
+        setBilling(data.billing);
+      }
     }
   }
 
@@ -178,6 +194,8 @@ export function SkillAtlasStudio({
     const supabase = createClient();
     await supabase.auth.signOut();
     setCurrentUser(null);
+    setBilling(null);
+    setBillingModalOpen(false);
     setWorkspaceNotice("Signed out. Browsing flagship roadmaps in guest mode.");
     await refreshRuntimeStats();
     router.refresh();
@@ -427,6 +445,29 @@ export function SkillAtlasStudio({
               {progress.overallPct}%
             </span>
           </button>
+
+          {currentUser && billing && (
+            <button
+              type="button"
+              onClick={() => setBillingModalOpen(true)}
+              className={cn(
+                "hidden items-center gap-1.5 rounded-[9px] border px-2.5 py-1.5 font-mono text-[11px] font-medium transition md:inline-flex",
+                billing.planTier === "yearly_career"
+                  ? "border-[#104bff]/35 bg-[#f5f8ff] text-[#104bff]"
+                  : billing.planTier === "pro_monthly"
+                    ? "border-[#1f9e68]/35 bg-[#f2fbf7] text-[#16794a]"
+                    : "border-[#e4e4e7] bg-white text-[#3f3f46] hover:border-[#104bff]/40 hover:text-[#104bff]"
+              )}
+              title="Manage subscription & AI skill map quota"
+            >
+              <Crown className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
+              <span>
+                {billing.skillMapsLimit === null
+                  ? `${billing.planName.split(" ")[0]} · ∞`
+                  : `${billing.planName.split(" ")[0]} · ${billing.skillMapsUsed}/${billing.skillMapsLimit}`}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -700,6 +741,28 @@ export function SkillAtlasStudio({
                   {runtimeStats.dbStats.courses} courses
                 </div>
               </div>
+              {currentUser && billing && (
+                <button
+                  type="button"
+                  onClick={() => setBillingModalOpen(true)}
+                  className="flex w-full items-center justify-between gap-2 rounded-[10px] border border-[#104bff]/20 bg-[#f5f8ff] px-3 py-2 text-left transition hover:border-[#104bff]/45"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#104bff]">
+                      <Crown className="h-3 w-3" />
+                      {billing.planName}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[10.5px] text-[#3f3f46]">
+                      {billing.skillMapsLimit === null
+                        ? "Unlimited AI skill maps"
+                        : `${billing.skillMapsUsed}/${billing.skillMapsLimit} maps used`}
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#104bff] shadow-2xs">
+                    {billing.planTier === "free" ? "Upgrade" : "Billing"}
+                  </span>
+                </button>
+              )}
               {currentUser ? (
                 <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[#e4e4e7] bg-white px-2.5 py-2">
                   <div className="flex min-w-0 items-center gap-2">
@@ -1228,10 +1291,15 @@ export function SkillAtlasStudio({
       {/* UNIVERSAL "MAP ANY SKILL" GENERATOR MODAL */}
       <GenerateSkillModal
         open={generateModalOpen}
+        billing={billing}
         onClose={() => setGenerateModalOpen(false)}
-        onCreated={({ blueprint: newBp, skills: nextSkills }) => {
+        onOpenBilling={() => setBillingModalOpen(true)}
+        onCreated={({ blueprint: newBp, skills: nextSkills, billing: nextBilling }) => {
           setBlueprint(newBp);
           setSkills(nextSkills);
+          if (nextBilling !== undefined) {
+            setBilling(nextBilling);
+          }
           setExpandedSidebarSkillIds((prev) => ({
             ...prev,
             [newBp.id]: true,
@@ -1239,6 +1307,19 @@ export function SkillAtlasStudio({
           setActiveTab("visual-map");
           setFocusedPhaseKey(null);
           refreshRuntimeStats();
+        }}
+      />
+
+      {/* RAZORPAY BILLING & PLAN QUOTA MODAL */}
+      <BillingModal
+        open={billingModalOpen}
+        billing={billing}
+        onClose={() => setBillingModalOpen(false)}
+        onBillingUpdated={(next) => {
+          setBilling(next);
+          setWorkspaceNotice(
+            `${next.planName} is now active! Your upgraded AI skill map quota is unlocked.`
+          );
         }}
       />
 

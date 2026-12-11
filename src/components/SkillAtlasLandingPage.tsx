@@ -30,6 +30,8 @@ import {
   X,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { launchRazorpayCheckout } from "@/lib/razorpay-client";
+import type { PaidPlanTier } from "@/lib/billing";
 import {
   LEARNING_PURPOSES,
   TONE_CLASSES,
@@ -124,6 +126,34 @@ export function SkillAtlasLandingPage({
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [checkoutTier, setCheckoutTier] = useState<PaidPlanTier | null>(null);
+  const [checkoutFeedback, setCheckoutFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  async function handlePlanCheckout(tier: PaidPlanTier) {
+    setCheckoutFeedback(null);
+    if (!currentUser) {
+      router.push(`/login?next=${encodeURIComponent(`/studio?billing=${tier}`)}`);
+      return;
+    }
+    setCheckoutTier(tier);
+    try {
+      const result = await launchRazorpayCheckout(tier);
+      if (result.ok && result.billing) {
+        setCheckoutFeedback({
+          type: "success",
+          text: `${result.billing.planName} activated! Opening your upgraded Studio workspace…`,
+        });
+        router.push("/studio");
+      } else if (!result.cancelled && result.error) {
+        setCheckoutFeedback({ type: "error", text: result.error });
+      }
+    } finally {
+      setCheckoutTier(null);
+    }
+  }
 
   const [previewSkillId, setPreviewSkillId] = useState<string>(
     skills[0]?.id ?? ""
@@ -1773,12 +1803,21 @@ export function SkillAtlasLandingPage({
                 </div>
               </div>
 
-              <Link
-                href="/login"
-                className="mt-7 inline-flex h-[42px] items-center justify-center rounded-[10px] bg-[#18181b] text-[13.5px] font-semibold text-white transition hover:bg-[#104bff]"
+              <button
+                type="button"
+                disabled={checkoutTier !== null}
+                onClick={() => handlePlanCheckout("pro_monthly")}
+                className="mt-7 inline-flex h-[42px] items-center justify-center gap-1.5 rounded-[10px] bg-[#18181b] text-[13.5px] font-semibold text-white transition hover:bg-[#104bff] disabled:opacity-60"
               >
-                Choose Pro Monthly — ₹299/mo
-              </Link>
+                {checkoutTier === "pro_monthly" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Starting Razorpay Checkout…
+                  </>
+                ) : (
+                  "Choose Pro Monthly — ₹299/mo"
+                )}
+              </button>
             </div>
 
             {/* TIER 3: YEARLY CAREER PASS (BEST VALUE) */}
@@ -1864,15 +1903,39 @@ export function SkillAtlasLandingPage({
                 </div>
               </div>
 
-              <Link
-                href="/login"
-                className="mt-7 inline-flex h-[42px] items-center justify-center gap-1.5 rounded-[10px] bg-[#104bff] text-[13.5px] font-semibold text-white shadow-[0_8px_24px_-8px_rgba(16,75,255,0.55)] transition hover:bg-[#0a3ee0]"
+              <button
+                type="button"
+                disabled={checkoutTier !== null}
+                onClick={() => handlePlanCheckout("yearly_career")}
+                className="mt-7 inline-flex h-[42px] items-center justify-center gap-1.5 rounded-[10px] bg-[#104bff] text-[13.5px] font-semibold text-white shadow-[0_8px_24px_-8px_rgba(16,75,255,0.55)] transition hover:bg-[#0a3ee0] disabled:opacity-60"
               >
-                Get Yearly Career Pass — ₹2,499/yr
-                <ArrowRight className="h-4 w-4" strokeWidth={2} />
-              </Link>
+                {checkoutTier === "yearly_career" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Starting Razorpay Checkout…
+                  </>
+                ) : (
+                  <>
+                    Get Yearly Career Pass — ₹2,499/yr
+                    <ArrowRight className="h-4 w-4" strokeWidth={2} />
+                  </>
+                )}
+              </button>
             </div>
           </div>
+
+          {checkoutFeedback && (
+            <div
+              className={cn(
+                "mt-4 rounded-[12px] border px-4 py-3 text-[13px] font-medium",
+                checkoutFeedback.type === "success"
+                  ? "border-[#1f9e68]/30 bg-[#f2fbf7] text-[#166534]"
+                  : "border-red-200 bg-red-50 text-red-700"
+              )}
+            >
+              {checkoutFeedback.text}
+            </div>
+          )}
 
           {/* UPCOMING CAREER & HIRING ECOSYSTEM ROADMAP STRIP */}
           <div className="mt-6 rounded-[18px] border border-[#e4e4e7] bg-white p-5 sm:p-6">
@@ -2105,7 +2168,7 @@ export function SkillAtlasLandingPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-6 md:col-span-7">
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 md:col-span-7">
               <div>
                 <div className="text-[11.5px] font-medium tracking-[0.02em] text-[#71717a]">
                   Studio Views
@@ -2195,19 +2258,58 @@ export function SkillAtlasLandingPage({
                   </li>
                   <li>
                     <a href="#pricing" className="hover:text-[#18181b]">
-                      Pricing
+                      Pricing (INR)
                     </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div className="text-[11.5px] font-medium tracking-[0.02em] text-[#71717a]">
+                  Legal &amp; Support
+                </div>
+                <ul className="mt-3 space-y-2.5 text-[13px] text-[#3f3f46]">
+                  <li>
+                    <Link href="/terms" className="hover:text-[#18181b]">
+                      Terms &amp; Conditions
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/privacy" className="hover:text-[#18181b]">
+                      Privacy Policy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/refund" className="hover:text-[#18181b]">
+                      Refund Policy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/contact" className="hover:text-[#18181b]">
+                      Contact Us
+                    </Link>
                   </li>
                 </ul>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e4e4e7] pt-6 text-[12.5px] text-[#71717a]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e4e4e7] pt-6 text-[12.5px] text-[#71717a]">
             <span>© 2026 THI Skills — Part of the THI Ecosystem</span>
-            <span className="font-mono text-[11px]">
-              Phased Blueprints · Flow Explainer · Course Recommendation OS
-            </span>
+            <div className="flex flex-wrap items-center gap-4 text-[12px]">
+              <Link href="/terms" className="hover:text-[#18181b]">
+                Terms
+              </Link>
+              <Link href="/privacy" className="hover:text-[#18181b]">
+                Privacy
+              </Link>
+              <Link href="/refund" className="hover:text-[#18181b]">
+                Refunds
+              </Link>
+              <Link href="/contact" className="hover:text-[#18181b]">
+                Contact
+              </Link>
+            </div>
           </div>
         </div>
       </footer>

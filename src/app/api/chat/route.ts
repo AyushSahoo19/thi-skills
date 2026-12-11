@@ -14,6 +14,11 @@ import {
   enforceRateLimit,
   rateLimitExceededResponse,
 } from "@/lib/rate-limit";
+import {
+  getUserBillingSummary,
+  recordSkillMapGenerationUsage,
+} from "@/lib/billing";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { ChatActionPayload } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -173,23 +178,33 @@ export async function POST(req: Request) {
     }
 
     let createdBlueprintId: string | null = null;
+    let finalReply = plan.reply;
     if (plan.generateNewSkill) {
-      const rawNew = await generateSkillBlueprint({
-        skillName: plan.generateNewSkill.skillName,
-        experienceLevel: plan.generateNewSkill.experienceLevel,
-        purpose: plan.generateNewSkill.purpose,
-      });
-      const savedNew = await createCustomBlueprintInSupabase(
-        supabase,
-        user.id,
-        rawNew
-      );
-      createdBlueprintId = savedNew.id;
-      actions.generatedSkill = {
-        id: savedNew.id,
-        slug: savedNew.slug,
-        title: savedNew.title,
-      };
+      const billingStatus = await getUserBillingSummary(supabase, user.id);
+      if (!billingStatus.canGenerateSkillMap) {
+        finalReply = `${plan.reply}\n\nNote: You have reached your ${billingStatus.planName} quota of ${billingStatus.skillMapsLimit} custom AI skill maps. Upgrade to Pro Monthly (100/mo) or Yearly Career Pass (Unlimited) in the Billing panel to generate new custom blueprints.`;
+      } else {
+        const rawNew = await generateSkillBlueprint({
+          skillName: plan.generateNewSkill.skillName,
+          experienceLevel: plan.generateNewSkill.experienceLevel,
+          purpose: plan.generateNewSkill.purpose,
+        });
+        const savedNew = await createCustomBlueprintInSupabase(
+          supabase,
+          user.id,
+          rawNew
+        );
+        await recordSkillMapGenerationUsage(
+          createAdminClient() ?? supabase,
+          user.id
+        );
+        createdBlueprintId = savedNew.id;
+        actions.generatedSkill = {
+          id: savedNew.id,
+          slug: savedNew.slug,
+          title: savedNew.title,
+        };
+      }
     }
 
     const { data: assistantMsg, error: asstErr } = await supabase
@@ -198,7 +213,7 @@ export async function POST(req: Request) {
         blueprint_id: blueprint.id,
         user_id: user.id,
         role: "ASSISTANT",
-        content: plan.reply,
+        content: finalReply,
         actions,
       })
       .select("id, blueprint_id, role, content, created_at")

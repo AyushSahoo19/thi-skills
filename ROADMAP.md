@@ -2,7 +2,7 @@
 
 > **Living Status Document** — Use this file to continuously track completed milestones (`[x]`), pending launch tasks (`[ ]`), and upcoming product phases for **THI Skills**.
 
-- **Last Updated:** 2026-12-10
+- **Last Updated:** 2026-12-11
 - **Live Domain:** https://thi-skills.com (`www.thi-skills.com` -> `308` redirect)
 - **Vercel Preview/Backup:** https://thi-skills.vercel.app
 - **GitHub Repo:** https://github.com/AyushSahoo19/thi-skills
@@ -15,7 +15,7 @@
 | Phase | Focus Area | Status | Completion |
 | :--- | :--- | :--- | :--- |
 | **Foundation (MVP)** | Core Platform, Visual Blueprints, Supabase DB/Auth, Custom Domain & Analytics | **Completed** | `100%` |
-| **Phase A** | Monetization (Razorpay), Legal Compliance, Custom SMTP, Google OAuth, WAF & SEO | **Next Up (Pending)** | `0%` |
+| **Phase A** | Monetization (Razorpay), Legal Compliance, Custom SMTP, Google OAuth, WAF & SEO | **Code Complete · Keys/Dashboard Config Pending** | `80%` |
 | **Phase B** | Personal Learner Dashboard, Project Workspace & Public Proof-of-Work Portfolio | **Planned** | `0%` |
 | **Phase C** | Job Trend Intelligence, Domain Skill Analyzer & AI ATS Resume Builder | **Planned** | `0%` |
 | **Phase D** | Real-Time Startups, Agencies & Brands Directory + Direct One-Click Apply | **Planned** | `0%` |
@@ -54,38 +54,40 @@
 
 ---
 
-## Pending Now — Phase A: Monetization, Compliance & Launch Hardening
+## Phase A: Monetization, Compliance & Launch Hardening
 
 ### P0 — Required Before Accepting Paid Users
-- [ ] **Mandatory Legal & Compliance Pages (Required for Razorpay KYC):**
-  - [ ] `/terms` — Terms & Conditions
-  - [ ] `/privacy` — Privacy Policy
-  - [ ] `/refund` — Refund & Cancellation Policy (5–7 business days refund window)
-  - [ ] `/contact` — Contact Us (support email, hours, operational city/state)
-  - [ ] Link all 4 pages cleanly in the global footer
+- [x] **Mandatory Legal & Compliance Pages (Required for Razorpay KYC):**
+  - [x] `/terms` — Terms & Conditions
+  - [x] `/privacy` — Privacy Policy
+  - [x] `/refund` — Refund & Cancellation Policy (5–7 business days refund window)
+  - [x] `/contact` — Contact Us (support email, hours, operational city/state)
+  - [x] Link all 4 pages cleanly in the global footer
 - [ ] **Razorpay Payment Integration (INR — UPI, Cards, Netbanking):**
-  - [ ] Sign up on Razorpay as `Individual / Unregistered Business` (PAN + Aadhaar/CKYC + Savings Bank Account)
-  - [ ] Create Supabase tables: `user_subscriptions`, `payment_orders`, and `usage_quotas` (with RLS)
-  - [ ] Build `POST /api/payments/create-order` (server-signed Razorpay order)
-  - [ ] Build `POST /api/payments/verify` (HMAC-SHA256 signature verification)
-  - [ ] Build `POST /api/payments/webhook` (`payment.captured`, `payment.failed` source-of-truth handler)
-  - [ ] Connect Pricing CTA buttons on `/` and add a Billing & Quota panel in `/studio`
-  - [ ] Verify full checkout flow in Razorpay Test Mode -> submit KYC -> switch to Live keys in Vercel
-- [ ] **Server-Side Plan Quota Enforcement:**
-  - [ ] Enforce `10` total maps (Free), `100/month` (Pro Monthly), and `Unlimited` (Yearly Career Pass) inside `/api/skills/generate`
-  - [ ] Display live remaining quota and upgrade prompt when limit is reached
+  - [x] Authored Supabase SQL migration (`supabase/migrations/20261211_add_billing_subscriptions_and_quotas.sql`) for `user_subscriptions`, `payment_orders`, and `usage_quotas` with strict RLS & monotonic usage trigger
+  - [x] Built `POST /api/payments/create-order` (server-signed Razorpay order)
+  - [x] Built `POST /api/payments/verify` (timing-safe HMAC-SHA256 signature verification)
+  - [x] Built `POST /api/payments/webhook` (`payment.captured`, `order.paid`, `payment.failed` source-of-truth handler)
+  - [x] Built `GET /api/billing/status`, connected Pricing CTA buttons on `/` to Razorpay Checkout, and added live Plan/Quota badge + Billing modal in `/studio`
+  - [ ] Run `supabase/migrations/20261211_add_billing_subscriptions_and_quotas.sql` in Supabase SQL Editor & add `SUPABASE_SERVICE_ROLE_KEY` to Vercel Env Vars
+  - [ ] Sign up on Razorpay (`Individual / Unregistered Business`), add Test Mode keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`) to Vercel, test Checkout -> submit KYC -> switch to Live keys
+- [x] **Server-Side Plan Quota Enforcement:**
+  - [x] Enforced `10` total maps (Free), `100/month` (Pro Monthly), and `Unlimited` (Yearly Career Pass) inside `/api/skills`, `/api/skills/generate`, and `/api/chat`
+  - [x] Displayed live remaining quota and inline upgrade CTA inside `GenerateSkillModal` and `/studio`
 - [ ] **Custom SMTP for Supabase Auth Emails:**
-  - [ ] Claim free `@thi-skills.com` email in Hostinger (e.g., `support@thi-skills.com` / `no-reply@thi-skills.com`) or configure Resend
-  - [ ] Configure Custom SMTP in Supabase Auth so sign-up emails bypass the ~2–4 emails/hour default limit
+  - [ ] Claim free `@thi-skills.com` email in Hostinger (`support@thi-skills.com` / `no-reply@thi-skills.com`) or connect Resend
+  - [ ] Configure Custom SMTP in Supabase Auth Dashboard so sign-up emails bypass the default mailer rate limit
 
 ### P1 — High-Impact Growth, Security & Reliability
-- [ ] **Google OAuth ("Continue with Google"):** Enable Google provider in Supabase Auth and add 1-click Google sign-in button to `/login` and `AuthModal`
-- [ ] **Vercel Firewall / WAF Rules:** Configure edge rate-limiting rules in Vercel Dashboard (`thi-skills -> Firewall`) for `/api/skills/generate` and `/api/chat`
-- [ ] **SEO & Social Share Previews:**
-  - [ ] Add `src/app/sitemap.ts` and `src/app/robots.ts`
-  - [ ] Add dynamic OpenGraph preview card (`src/app/opengraph-image.tsx`) for WhatsApp / LinkedIn / X link previews
+- [ ] **Google OAuth ("Continue with Google"):**
+  - [x] Wired `"Continue with Google"` button & PKCE callback flow in `AuthModal` and `/login`
+  - [ ] Enable Google provider in Supabase Auth Dashboard with Google Cloud OAuth Client ID & Secret
+- [ ] **Vercel Firewall / WAF Rules:** Configure edge rate-limiting rules in Vercel Dashboard (`thi-skills -> Firewall`) for `/api/skills`, `/api/skills/generate`, and `/api/chat`
+- [x] **SEO & Social Share Previews:**
+  - [x] Added `src/app/sitemap.ts` and `src/app/robots.ts`
+  - [x] Added dynamic OpenGraph preview card (`src/app/opengraph-image.tsx`) & OpenGraph/Twitter metadata in `src/app/layout.tsx`
   - [ ] Submit `https://thi-skills.com/sitemap.xml` to Google Search Console
-- [ ] **Performance & Error Observability:** Install `@vercel/speed-insights` and configure error tracking/alerts (e.g. Sentry)
+- [x] **Performance Observability:** Installed `@vercel/speed-insights` and mounted `<SpeedInsights />` in `src/app/layout.tsx`
 
 ---
 

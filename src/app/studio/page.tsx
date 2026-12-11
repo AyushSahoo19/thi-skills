@@ -5,6 +5,7 @@ import {
   listVisibleBlueprintSummaries,
 } from "@/lib/blueprint-repo";
 import { getActiveAiRuntimeInfo } from "@/lib/ai/skill-generator";
+import { getUserBillingSummary } from "@/lib/billing";
 import {
   SkillAtlasStudio,
   type WorkspaceTab,
@@ -25,7 +26,12 @@ const VALID_TABS = new Set<WorkspaceTab>([
 export default async function StudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ skill?: string; tab?: string; phase?: string }>;
+  searchParams: Promise<{
+    skill?: string;
+    tab?: string;
+    phase?: string;
+    billing?: string;
+  }>;
 }) {
   const params = await searchParams;
   const requestedSkill = params.skill?.trim();
@@ -34,11 +40,12 @@ export default async function StudioPage({
       ? (params.tab as WorkspaceTab)
       : "visual-map";
   const requestedPhase = params.phase?.trim() || null;
+  const openBilling = Boolean(params.billing);
 
   const supabase = await createClient();
   const user = await getVerifiedUser(supabase);
 
-  const [selectedBlueprint, fallbackBlueprint, skills, dbStats] =
+  const [selectedBlueprint, fallbackBlueprint, skills, dbStats, billing] =
     await Promise.all([
       requestedSkill
         ? getFullBlueprint(supabase, {
@@ -49,6 +56,7 @@ export default async function StudioPage({
       getFullBlueprint(supabase, { userId: user?.id }),
       listVisibleBlueprintSummaries(supabase, user?.id),
       getDatabaseStats(supabase, user?.id),
+      user ? getUserBillingSummary(supabase, user.id) : Promise.resolve(null),
     ]);
 
   const activeBlueprint = selectedBlueprint ?? fallbackBlueprint;
@@ -76,6 +84,8 @@ export default async function StudioPage({
       initialTab={requestedTab}
       initialPhaseKey={requestedPhase}
       initialUser={user}
+      initialBilling={billing}
+      initialOpenBilling={openBilling}
       initialRuntimeStats={{
         runtime: getActiveAiRuntimeInfo(),
         dbStats,

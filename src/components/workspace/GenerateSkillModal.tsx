@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Sparkles, X } from "lucide-react";
+import { Crown, Loader2, Sparkles, X } from "lucide-react";
+import type { BillingSummaryDTO } from "@/lib/billing";
 import {
   LEARNING_PURPOSES,
   type LearningPurposeId,
@@ -27,14 +28,19 @@ const LEVELS = [
 
 export function GenerateSkillModal({
   open,
+  billing = null,
   onClose,
+  onOpenBilling,
   onCreated,
 }: {
   open: boolean;
+  billing?: BillingSummaryDTO | null;
   onClose: () => void;
+  onOpenBilling?: () => void;
   onCreated: (payload: {
     blueprint: SkillBlueprintDTO;
     skills: SkillSummaryDTO[];
+    billing?: BillingSummaryDTO | null;
   }) => void;
 }) {
   const [skillName, setSkillName] = useState("");
@@ -44,6 +50,7 @@ export function GenerateSkillModal({
   const [customGoal, setCustomGoal] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [quotaBlocked, setQuotaBlocked] = useState(false);
 
   if (!open) return null;
 
@@ -52,6 +59,7 @@ export function GenerateSkillModal({
     if (!skillName.trim() || isGenerating) return;
     setIsGenerating(true);
     setError(null);
+    setQuotaBlocked(false);
 
     try {
       const res = await fetch("/api/skills", {
@@ -66,10 +74,17 @@ export function GenerateSkillModal({
       });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
+        if (errData.code === "QUOTA_EXCEEDED") {
+          setQuotaBlocked(true);
+        }
         throw new Error(errData.error || "Failed to generate skill roadmap");
       }
       const data = await res.json();
-      onCreated({ blueprint: data.blueprint, skills: data.skills });
+      onCreated({
+        blueprint: data.blueprint,
+        skills: data.skills,
+        billing: data.billing ?? null,
+      });
       setSkillName("");
       setCustomGoal("");
       onClose();
@@ -112,6 +127,35 @@ export function GenerateSkillModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+          {billing && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#e4e4e7] bg-[#fafbfc] px-3.5 py-2 text-[11.5px]">
+              <div className="flex items-center gap-1.5 text-[#3f3f46]">
+                <Crown className="h-3.5 w-3.5 text-[#104bff]" />
+                <span className="font-semibold text-[#18181b]">
+                  {billing.planName}
+                </span>
+                <span className="text-[#a1a1aa]">·</span>
+                <span className="font-mono text-[11px] text-[#52525b]">
+                  {billing.skillMapsLimit === null
+                    ? "Unlimited skill maps"
+                    : `${billing.skillMapsRemaining ?? 0} of ${billing.skillMapsLimit} remaining`}
+                </span>
+              </div>
+              {billing.planTier !== "yearly_career" && onOpenBilling && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenBilling();
+                  }}
+                  className="font-mono text-[10.5px] font-semibold text-[#104bff] hover:underline"
+                >
+                  Upgrade →
+                </button>
+              )}
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="skill-name-input"
@@ -206,8 +250,21 @@ export function GenerateSkillModal({
           </div>
 
           {error && (
-            <div className="rounded-[9px] bg-[#fbebe8] px-3 py-2 text-[12px] text-[#c2372b]">
-              {error}
+            <div className="rounded-[9px] bg-[#fbebe8] px-3 py-2.5 text-[12px] text-[#c2372b]">
+              <div>{error}</div>
+              {quotaBlocked && onOpenBilling && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenBilling();
+                  }}
+                  className="mt-2 inline-flex h-7 items-center gap-1 rounded-[7px] bg-[#104bff] px-3 text-[11.5px] font-semibold text-white transition hover:bg-[#0a3ee0]"
+                >
+                  <Crown className="h-3 w-3" />
+                  Upgrade Plan (from ₹299/mo) →
+                </button>
+              )}
             </div>
           )}
 

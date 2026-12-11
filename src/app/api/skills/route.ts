@@ -15,6 +15,11 @@ import {
   enforceRateLimit,
   rateLimitExceededResponse,
 } from "@/lib/rate-limit";
+import {
+  getUserBillingSummary,
+  recordSkillMapGenerationUsage,
+} from "@/lib/billing";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;
 
@@ -47,15 +52,17 @@ export async function GET(req: Request) {
     });
     if (!rl.allowed) return rateLimitExceededResponse(rl);
 
-    const [skills, dbStats] = await Promise.all([
+    const [skills, dbStats, billing] = await Promise.all([
       listVisibleBlueprintSummaries(supabase, user?.id),
       getDatabaseStats(supabase, user?.id),
+      user ? getUserBillingSummary(supabase, user.id) : Promise.resolve(null),
     ]);
 
     return applyRateLimitHeaders(
       NextResponse.json({
         skills,
         user,
+        billing,
         runtime: getActiveAiRuntimeInfo(),
         dbStats,
       }),
@@ -106,19 +113,44 @@ export async function POST(req: Request) {
       );
     }
 
+    const billingBefore = await getUserBillingSummary(supabase, user.id);
+    if (!billingBefore.canGenerateSkillMap) {
+      const scopeText =
+        billingBefore.limitScope === "monthly" ? "this month" : "on the Free plan";
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          {
+            error: `You have reached your ${billingBefore.planName} limit of ${billingBefore.skillMapsLimit} custom AI skill maps ${scopeText}. Upgrade to Pro Monthly (100/mo) or Yearly Career Pass (Unlimited) to continue generating roadmaps.`,
+            code: "QUOTA_EXCEEDED",
+            billing: billingBefore,
+          },
+          { status: 403 }
+        ),
+        rl
+      );
+    }
+
     const rawBlueprint = await generateSkillBlueprint(parsed.data);
     const saved = await createCustomBlueprintInSupabase(
       supabase,
       user.id,
       rawBlueprint
     );
-    const skills = await listVisibleBlueprintSummaries(supabase, user.id);
+    await recordSkillMapGenerationUsage(
+      createAdminClient() ?? supabase,
+      user.id
+    );
+    const [skills, billingAfter] = await Promise.all([
+      listVisibleBlueprintSummaries(supabase, user.id),
+      getUserBillingSummary(supabase, user.id),
+    ]);
 
     return applyRateLimitHeaders(
       NextResponse.json(
         {
           blueprint: saved,
           skills,
+          billing: billingAfter,
         },
         { status: 201 }
       ),

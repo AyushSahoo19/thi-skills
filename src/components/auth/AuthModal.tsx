@@ -35,8 +35,51 @@ export function AuthCard({
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
+
+  async function handleGoogleSignIn() {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      const supabase = createClient();
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "";
+      const nextParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("next") || "/studio"
+          : "/studio";
+      const safeNext =
+        nextParam.startsWith("/") && !nextParam.startsWith("//")
+          ? nextParam
+          : "/studio";
+
+      const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
+          queryParams: {
+            access_type: "offline",
+            prompt: "select_account",
+          },
+        },
+      });
+      if (oauthErr) {
+        setError(
+          oauthErr.message.toLowerCase().includes("provider")
+            ? "Google Sign-In is being finalized in Supabase Auth. Please sign in with Email & Password below for now."
+            : oauthErr.message
+        );
+        setGoogleLoading(false);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Google Sign-In failed. Try again."
+      );
+      setGoogleLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -68,7 +111,15 @@ export function AuthCard({
           onSuccess?.(summary);
           router.refresh();
           if (standalone) {
-            router.push("/studio");
+            const nextParam =
+              typeof window !== "undefined"
+                ? new URLSearchParams(window.location.search).get("next")
+                : null;
+            const safeNext =
+              nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+                ? nextParam
+                : "/studio";
+            router.push(safeNext);
           }
         }
       } else {
@@ -102,7 +153,15 @@ export function AuthCard({
           onSuccess?.(summary);
           router.refresh();
           if (standalone) {
-            router.push("/studio");
+            const nextParam =
+              typeof window !== "undefined"
+                ? new URLSearchParams(window.location.search).get("next")
+                : null;
+            const safeNext =
+              nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+                ? nextParam
+                : "/studio";
+            router.push(safeNext);
           }
         } else {
           setConfirmationSent(true);
@@ -179,7 +238,47 @@ export function AuthCard({
         </div>
       ) : (
         <>
-          <div className="mt-5 grid grid-cols-2 rounded-[10px] border border-[#e6e7ec] bg-[#f6f7f9] p-1">
+          {/* One-Click Google OAuth */}
+          <button
+            type="button"
+            disabled={loading || googleLoading}
+            onClick={handleGoogleSignIn}
+            className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#e4e4e7] bg-white px-4 text-[13px] font-medium text-[#18181b] shadow-[0_1px_2px_rgba(9,9,11,0.04)] transition hover:border-[#d4d4d8] hover:bg-[#fafbfc] disabled:opacity-60"
+          >
+            {googleLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin text-[#104bff]" />
+            ) : (
+              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l4-3.1Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76Z"
+                />
+              </svg>
+            )}
+            <span>Continue with Google</span>
+          </button>
+
+          <div className="my-4 flex items-center gap-3">
+            <span className="h-px flex-1 bg-[#eceef2]" />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8c8c96]">
+              or with email
+            </span>
+            <span className="h-px flex-1 bg-[#eceef2]" />
+          </div>
+
+          <div className="grid grid-cols-2 rounded-[10px] border border-[#e6e7ec] bg-[#f6f7f9] p-1">
             {(
               [
                 { id: "signin", label: "Sign In" },
