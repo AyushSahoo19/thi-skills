@@ -4,7 +4,9 @@ import { createClient, getVerifiedUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   activatePaidSubscription,
+  getRazorpayRuntimeStatus,
   getUserBillingSummary,
+  PLAN_SPECS,
   verifyRazorpayPaymentSignature,
   type PaidPlanTier,
 } from "@/lib/billing";
@@ -15,9 +17,10 @@ import {
 } from "@/lib/rate-limit";
 
 const VerifyPaymentSchema = z.object({
-  razorpay_order_id: z.string().min(5),
-  razorpay_payment_id: z.string().min(5),
-  razorpay_signature: z.string().min(10),
+  razorpay_order_id: z.string().trim().min(5),
+  razorpay_payment_id: z.string().trim().min(5),
+  razorpay_signature: z.string().trim().min(10),
+  planTier: z.enum(["pro_monthly", "yearly_career"]).optional(),
 });
 
 export async function POST(req: Request) {
@@ -27,7 +30,10 @@ export async function POST(req: Request) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Authentication required to verify payment.", code: "AUTH_REQUIRED" },
+        {
+          error: "Authentication required to verify payment.",
+          code: "AUTH_REQUIRED",
+        },
         { status: 401 }
       );
     }
@@ -45,7 +51,11 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return applyRateLimitHeaders(
         NextResponse.json(
-          { error: "Invalid payment verification payload." },
+          {
+            error:
+              "Missing or invalid fields: razorpay_order_id, razorpay_payment_id, and razorpay_signature are required.",
+            code: "INVALID_PAYLOAD",
+          },
           { status: 400 }
         ),
         rl
@@ -65,6 +75,7 @@ export async function POST(req: Request) {
       return applyRateLimitHeaders(
         NextResponse.json(
           {
+            verified: false,
             error: "Payment signature verification failed.",
             code: "INVALID_SIGNATURE",
           },
@@ -74,12 +85,63 @@ export async function POST(req: Request) {
       );
     }
 
+    const rzpStatus = getRazorpayRuntimeStatus();
     const admin = createAdminClient();
-    if (!admin) {
+
+    if (admin) {
+      const { data: orderRow, error: orderErr } = await admin
+        .from("payment_orders")
+        .select("id, user_id, plan_tier, status")
+        .eq("razorpay_order_id", razorpay_order_id)
+        .maybeSingle();
+
+      if (!orderErr && orderRow) {
+        if (String(orderRow.user_id) !== user.id) {
+          return applyRateLimitHeaders(
+            NextResponse.json(
+              { error: "This order does not belong to the signed-in account." },
+              { status: 403 }
+            ),
+            rl
+          );
+        }
+
+        const planTier: PaidPlanTier =
+          orderRow.plan_tier === "yearly_career"
+            ? "yearly_career"
+            : "pro_monthly";
+
+        await activatePaidSubscription({
+          admin,
+          userId: user.id,
+          planTier,
+          razorpayOrderId: razorpay_order_id,
+          razorpayPaymentId: razorpay_payment_id,
+          signature: razorpay_signature,
+        });
+
+        const billing = await getUserBillingSummary(supabase, user.id);
+
+        return applyRateLimitHeaders(
+          NextResponse.json({
+            verified: true,
+            persisted: true,
+            paymentId: razorpay_payment_id,
+            orderId: razorpay_order_id,
+            billing,
+          }),
+          rl
+        );
+      }
+    }
+
+    if (rzpStatus.mode === "live") {
       return applyRateLimitHeaders(
         NextResponse.json(
           {
-            error: "Server billing credentials are not configured.",
+            verified: false,
+            error:
+              "Live payment verification requires SUPABASE_SERVICE_ROLE_KEY and initialized billing tables.",
             code: "ADMIN_DB_NOT_CONFIGURED",
           },
           { status: 503 }
@@ -88,57 +150,45 @@ export async function POST(req: Request) {
       );
     }
 
-    const { data: orderRow, error: orderErr } = await admin
-      .from("payment_orders")
-      .select("id, user_id, plan_tier, status")
-      .eq("razorpay_order_id", razorpay_order_id)
-      .maybeSingle();
-
-    if (orderErr || !orderRow) {
-      return applyRateLimitHeaders(
-        NextResponse.json(
-          { error: "Order record not found for verification." },
-          { status: 404 }
-        ),
-        rl
-      );
-    }
-
-    if (String(orderRow.user_id) !== user.id) {
-      return applyRateLimitHeaders(
-        NextResponse.json(
-          { error: "This order does not belong to the signed-in account." },
-          { status: 403 }
-        ),
-        rl
-      );
-    }
-
-    const planTier: PaidPlanTier =
-      orderRow.plan_tier === "yearly_career" ? "yearly_career" : "pro_monthly";
-
-    await activatePaidSubscription({
-      admin,
-      userId: user.id,
-      planTier,
-      razorpayOrderId: razorpay_order_id,
-      razorpayPaymentId: razorpay_payment_id,
-      signature: razorpay_signature,
-    });
-
-    const billing = await getUserBillingSummary(supabase, user.id);
+    // Test Mode fallback when signature is cryptographically valid but DB billing migration / service key isn't added yet
+    const baseBilling = await getUserBillingSummary(supabase, user.id);
+    const testedTier: PaidPlanTier = parsed.data.planTier ?? "pro_monthly";
+    const spec = PLAN_SPECS[testedTier];
+    const periodEnd = new Date(
+      Date.now() + (spec.durationDays ?? 30) * 24 * 60 * 60 * 1000
+    ).toISOString();
 
     return applyRateLimitHeaders(
       NextResponse.json({
         verified: true,
-        billing,
+        persisted: false,
+        testMode: true,
+        paymentId: razorpay_payment_id,
+        orderId: razorpay_order_id,
+        billing: {
+          ...baseBilling,
+          planTier: testedTier,
+          planName: spec.name,
+          status: "active" as const,
+          currentPeriodEnd: periodEnd,
+          skillMapsLimit: spec.skillMapLimit,
+          skillMapsRemaining:
+            spec.skillMapLimit === null
+              ? null
+              : Math.max(0, spec.skillMapLimit - baseBilling.skillMapsUsed),
+          limitScope: spec.limitScope,
+          canGenerateSkillMap: true,
+        },
       }),
       rl
     );
   } catch (err) {
     console.error("[POST /api/payments/verify]", err);
     return NextResponse.json(
-      { error: "Failed to verify payment. If charged, our webhook will sync automatically." },
+      {
+        error:
+          "Failed to verify payment. If charged, our webhook will sync automatically.",
+      },
       { status: 500 }
     );
   }

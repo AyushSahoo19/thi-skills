@@ -14,9 +14,16 @@ import {
   rateLimitExceededResponse,
 } from "@/lib/rate-limit";
 
-const CreateOrderSchema = z.object({
-  planTier: z.enum(["pro_monthly", "yearly_career"]),
-});
+const CreateOrderSchema = z
+  .object({
+    planTier: z.enum(["pro_monthly", "yearly_career"]).optional(),
+    amount: z.number().int().optional(),
+    currency: z.string().trim().min(3).max(3).optional().default("INR"),
+    receipt: z.string().trim().max(40).optional(),
+  })
+  .refine((val) => Boolean(val.planTier) || typeof val.amount === "number", {
+    message: "Provide a valid planTier or amount in paise.",
+  });
 
 export async function POST(req: Request) {
   try {
@@ -46,7 +53,31 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return applyRateLimitHeaders(
         NextResponse.json(
-          { error: "Select a valid paid plan (Pro Monthly or Yearly Career Pass)." },
+          {
+            error:
+              "Select a valid paid plan (Pro Monthly or Yearly Career Pass) or provide an amount in paise.",
+          },
+          { status: 400 }
+        ),
+        rl
+      );
+    }
+
+    const planTier: PaidPlanTier =
+      parsed.data.planTier ??
+      (parsed.data.amount && parsed.data.amount >= PLAN_SPECS.yearly_career.amountPaise
+        ? "yearly_career"
+        : "pro_monthly");
+    const plan = PLAN_SPECS[planTier];
+    const amountPaise = parsed.data.planTier
+      ? plan.amountPaise
+      : Number(parsed.data.amount ?? 0);
+    const currency = (parsed.data.currency || "INR").toUpperCase();
+
+    if (!Number.isInteger(amountPaise) || amountPaise < 100) {
+      return applyRateLimitHeaders(
+        NextResponse.json(
+          { error: "Minimum order amount is 100 paise (₹1.00)." },
           { status: 400 }
         ),
         rl
@@ -60,7 +91,7 @@ export async function POST(req: Request) {
         NextResponse.json(
           {
             error:
-              "Razorpay Checkout is not activated yet. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel Environment Variables to enable Test or Live UPI/Card checkout.",
+              "Razorpay Checkout is not configured yet. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in environment variables.",
             code: "RAZORPAY_NOT_CONFIGURED",
           },
           { status: 503 }
@@ -69,29 +100,14 @@ export async function POST(req: Request) {
       );
     }
 
-    const admin = createAdminClient();
-    if (!admin) {
-      return applyRateLimitHeaders(
-        NextResponse.json(
-          {
-            error:
-              "Billing persistence requires SUPABASE_SERVICE_ROLE_KEY in server environment variables.",
-            code: "ADMIN_DB_NOT_CONFIGURED",
-          },
-          { status: 503 }
-        ),
-        rl
-      );
-    }
-
-    const planTier: PaidPlanTier = parsed.data.planTier;
-    const plan = PLAN_SPECS[planTier];
     const shortUid = user.id.replace(/-/g, "").slice(0, 10);
-    const receipt = `thi_${shortUid}_${Date.now()}`.slice(0, 40);
+    const receipt = (
+      parsed.data.receipt || `thi_${shortUid}_${Date.now()}`
+    ).slice(0, 40);
 
     const order = await razorpay.orders.create({
-      amount: plan.amountPaise,
-      currency: "INR",
+      amount: amountPaise,
+      currency,
       receipt,
       notes: {
         user_id: user.id,
@@ -101,29 +117,50 @@ export async function POST(req: Request) {
       },
     });
 
-    const { error: insertErr } = await admin.from("payment_orders").insert({
-      user_id: user.id,
-      plan_tier: planTier,
-      amount_paise: plan.amountPaise,
-      currency: "INR",
-      status: "created",
-      provider: "razorpay",
-      razorpay_order_id: order.id,
-      receipt,
-      metadata: {
-        mode: rzpStatus.mode,
-        plan_name: plan.name,
-      },
-    });
+    // Persist order to Supabase when service-role admin client & billing tables are ready.
+    // In Live Mode, DB persistence is strictly required; in Test Mode, checkout still works immediately.
+    const admin = createAdminClient();
+    let persisted = false;
 
-    if (insertErr) {
-      console.error("[POST /api/payments/create-order] DB insert failed:", insertErr);
+    if (admin) {
+      const { error: insertErr } = await admin.from("payment_orders").insert({
+        user_id: user.id,
+        plan_tier: planTier,
+        amount_paise: amountPaise,
+        currency,
+        status: "created",
+        provider: "razorpay",
+        razorpay_order_id: order.id,
+        receipt,
+        metadata: {
+          mode: rzpStatus.mode,
+          plan_name: plan.name,
+        },
+      });
+
+      if (!insertErr) {
+        persisted = true;
+      } else if (rzpStatus.mode === "live") {
+        console.error("[POST /api/payments/create-order] DB insert failed:", insertErr);
+        return applyRateLimitHeaders(
+          NextResponse.json(
+            {
+              error:
+                "Payment tables are not initialized in Supabase yet. Run the Phase A billing SQL migration first.",
+              code: "BILLING_MIGRATION_PENDING",
+            },
+            { status: 503 }
+          ),
+          rl
+        );
+      }
+    } else if (rzpStatus.mode === "live") {
       return applyRateLimitHeaders(
         NextResponse.json(
           {
             error:
-              "Payment tables are not initialized in Supabase yet. Run the Phase A billing SQL migration first.",
-            code: "BILLING_MIGRATION_PENDING",
+              "Live billing requires SUPABASE_SERVICE_ROLE_KEY in server environment variables.",
+            code: "ADMIN_DB_NOT_CONFIGURED",
           },
           { status: 503 }
         ),
@@ -133,12 +170,14 @@ export async function POST(req: Request) {
 
     return applyRateLimitHeaders(
       NextResponse.json({
+        order_id: order.id,
         orderId: order.id,
-        amount: plan.amountPaise,
-        currency: "INR",
+        amount: Number(order.amount),
+        currency: String(order.currency || currency),
         keyId:
           process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() || rzpStatus.keyId,
         mode: rzpStatus.mode,
+        persisted,
         planTier,
         planName: plan.name,
         description: plan.description,
