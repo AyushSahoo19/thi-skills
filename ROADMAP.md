@@ -69,9 +69,10 @@
   - [x] Built `POST /api/payments/verify` (timing-safe HMAC-SHA256 signature verification)
   - [x] Built `POST /api/payments/webhook` (`payment.captured`, `order.paid`, `payment.failed` source-of-truth handler)
   - [x] Built `GET /api/billing/status`, connected Pricing CTA buttons on `/` to Razorpay Checkout, and added live Plan/Quota badge + Billing modal in `/studio`
-  - [ ] Run `supabase/migrations/20261211_add_billing_subscriptions_and_quotas.sql` in Supabase SQL Editor & add `SUPABASE_SERVICE_ROLE_KEY` to Vercel Env Vars
+  - [x] Added `SUPABASE_SERVICE_ROLE_KEY` & `RAZORPAY_WEBHOOK_SECRET` in Vercel — **verified live (`200 {"received":true}` on `https://thi-skills.com/api/payments/webhook`)**
+  - [ ] Run `supabase/migrations/20261211_add_billing_subscriptions_and_quotas.sql` once in Supabase SQL Editor (if not already run)
   - [x] Signed up on Razorpay & configured Test Mode keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`) in Vercel — **verified live on `https://thi-skills.com` (`razorpayMode: "test"`)**
-  - [ ] Add `RAZORPAY_WEBHOOK_SECRET` (`https://thi-skills.com/api/payments/webhook`), complete KYC & swap to `rzp_live_...` keys in Vercel
+  - [ ] Complete Razorpay KYC & swap Test keys to `rzp_live_...` keys in Vercel
 - [x] **Server-Side Plan Quota Enforcement:**
   - [x] Enforced `10` total maps (Free), `100/month` (Pro Monthly), and `Unlimited` (Yearly Career Pass) inside `/api/skills`, `/api/skills/generate`, and `/api/chat`
   - [x] Displayed live remaining quota and inline upgrade CTA inside `GenerateSkillModal` and `/studio`
