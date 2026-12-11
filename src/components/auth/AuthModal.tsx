@@ -19,12 +19,14 @@ import { cn } from "@/lib/utils";
 export function AuthCard({
   initialMode = "signin",
   reason,
+  initialError = null,
   onSuccess,
   onClose,
   standalone = false,
 }: {
   initialMode?: "signin" | "signup";
   reason?: string | null;
+  initialError?: string | null;
   onSuccess?: (user: AuthenticatedUserSummary) => void;
   onClose?: () => void;
   standalone?: boolean;
@@ -36,7 +38,7 @@ export function AuthCard({
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [confirmationSent, setConfirmationSent] = useState(false);
 
   async function handleGoogleSignIn() {
@@ -55,10 +57,15 @@ export function AuthCard({
           ? nextParam
           : "/studio";
 
+      const callbackUrl =
+        safeNext === "/studio"
+          ? `${origin}/auth/callback`
+          : `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
+
       const { error: oauthErr } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
+          redirectTo: callbackUrl,
           queryParams: {
             access_type: "offline",
             prompt: "select_account",
@@ -129,7 +136,7 @@ export function AuthCard({
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: `${origin}/auth/callback?next=/studio`,
+            emailRedirectTo: `${origin}/auth/callback`,
             data: {
               display_name:
                 displayName.trim() || email.trim().split("@")[0] || "Learner",

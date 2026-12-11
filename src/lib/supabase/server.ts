@@ -59,10 +59,12 @@ export async function getVerifiedUser(
     claims.user_metadata && typeof claims.user_metadata === "object"
       ? (claims.user_metadata as Record<string, unknown>)
       : {};
-  const displayName =
-    typeof userMeta.display_name === "string" && userMeta.display_name.trim()
-      ? userMeta.display_name.trim()
-      : email.split("@")[0] || "Learner";
+  const rawName =
+    (typeof userMeta.display_name === "string" && userMeta.display_name.trim()) ||
+    (typeof userMeta.full_name === "string" && userMeta.full_name.trim()) ||
+    (typeof userMeta.name === "string" && userMeta.name.trim()) ||
+    "";
+  const displayName = rawName || email.split("@")[0] || "Learner";
 
   return {
     id: String(claims.sub),
