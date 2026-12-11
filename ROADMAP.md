@@ -15,7 +15,7 @@
 | Phase | Focus Area | Status | Completion |
 | :--- | :--- | :--- | :--- |
 | **Foundation (MVP)** | Core Platform, Visual Blueprints, Supabase DB/Auth, Custom Domain & Analytics | **Completed** | `100%` |
-| **Phase A** | Monetization (Razorpay), Legal Compliance, Custom SMTP, Google OAuth, WAF & SEO | **90% Live · Test Billing Active** | `90%` |
+| **Phase A** | Monetization (Razorpay), Legal Compliance, Custom SMTP, Google OAuth, WAF & SEO | **95% Live · Google OAuth & Test Billing Active** | `95%` |
 | **Phase B** | Personal Learner Dashboard, Project Workspace & Public Proof-of-Work Portfolio | **Planned** | `0%` |
 | **Phase C** | Job Trend Intelligence, Domain Skill Analyzer & AI ATS Resume Builder | **Planned** | `0%` |
 | **Phase D** | Real-Time Startups, Agencies & Brands Directory + Direct One-Click Apply | **Planned** | `0%` |
@@ -81,9 +81,9 @@
   - [ ] Configure Custom SMTP in Supabase Auth Dashboard so sign-up emails bypass the default mailer rate limit
 
 ### P1 — High-Impact Growth, Security & Reliability
-- [ ] **Google OAuth ("Continue with Google"):**
+- [x] **Google OAuth ("Continue with Google"):**
   - [x] Wired `"Continue with Google"` button, PKCE `/auth/callback` (`x-forwarded-host`), `/?code=` middleware fallback & Google `full_name` mapping (`af9552b`)
-  - [ ] Toggle Google ON in Supabase Auth Providers with Google Cloud OAuth Client ID & Secret
+  - [x] Enabled Google provider in Supabase Auth Providers with Google Cloud OAuth Client ID & Secret — **verified & tested live on `https://thi-skills.com`**
 - [ ] **Vercel Firewall / WAF Rules:** Configure edge rate-limiting rules in Vercel Dashboard (`thi-skills -> Firewall`) for `/api/skills`, `/api/skills/generate`, and `/api/chat`
 - [x] **SEO & Social Share Previews:**
   - [x] Added `src/app/sitemap.ts` and `src/app/robots.ts`
